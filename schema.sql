@@ -45,8 +45,8 @@ CREATE TABLE debt (
     debt_id             TEXT PRIMARY KEY,
     -- Whose debt it is (hasDebt).
     applicant_id        TEXT NOT NULL REFERENCES loan_applicant(applicant_id),
-    -- The amount in NOK (hasAmount).
-    amount_nok          NUMERIC NOT NULL
+    -- The amount in NOK (hasAmount). Debt cannot be negative.
+    amount_nok          NUMERIC NOT NULL CHECK (amount_nok >= 0)
 );
 
 -- The total income the loan applicant already has, in NOK.
@@ -56,8 +56,8 @@ CREATE TABLE income (
     income_id           TEXT PRIMARY KEY,
     -- Whose income it is (hasIncome).
     applicant_id        TEXT NOT NULL REFERENCES loan_applicant(applicant_id),
-    -- The amount in NOK (hasAmount).
-    amount_nok          NUMERIC NOT NULL
+    -- The amount in NOK (hasAmount). Must be above 0, because the debt ratio divides by income.
+    amount_nok          NUMERIC NOT NULL CHECK (amount_nok > 0)
 );
 
 -- Debt divided by income.
@@ -69,8 +69,8 @@ CREATE TABLE debt_ratio (
     applicant_id        TEXT NOT NULL UNIQUE REFERENCES loan_applicant(applicant_id),
     -- The data scientist who checks it (assessesDebtRatio). Empty when nobody does.
     assessed_by         TEXT REFERENCES data_scientist(data_scientist_id),
-    -- Debt ÷ income (hasValue).
-    value               NUMERIC NOT NULL
+    -- Debt ÷ income (hasValue). Cannot be negative.
+    value               NUMERIC NOT NULL CHECK (value >= 0)
 );
 
 -- A number that is 1 when the debt ratio is between 4 and 5, otherwise 0.
@@ -84,6 +84,10 @@ CREATE TABLE uncertainty_score (
 
 -- The answer the loan applicant gets: loan or rejection.
 -- Needed to answer whether the applicant got the loan.
+-- An applicant can have more than one decision: first the loan model decides, then the
+-- review model decides after the data scientist has looked at the case. That is why Kari
+-- has two rows here (kari-decision and kari-review-decision). The model_id column tells
+-- them apart, so we can see which model decided what.
 CREATE TABLE decision (
     -- Unique ID for each decision.
     decision_id         TEXT PRIMARY KEY,
@@ -124,5 +128,8 @@ CREATE TABLE assessment (
     -- The data scientist it is sent to (sentTo). Empty when it is not sent.
     data_scientist_id   TEXT REFERENCES data_scientist(data_scientist_id),
     -- 1 if sent to the data scientist, 0 if not (sentToDataScientist).
-    sent_to_data_scientist INTEGER NOT NULL CHECK (sent_to_data_scientist IN (0, 1))
+    sent_to_data_scientist INTEGER NOT NULL CHECK (sent_to_data_scientist IN (0, 1)),
+    -- The case counts as sent only when a data scientist is named, and the other way round.
+    -- This stops a row that says "sent" with nobody to send it to, or a name with "not sent".
+    CHECK ((sent_to_data_scientist = 1) = (data_scientist_id IS NOT NULL))
 );

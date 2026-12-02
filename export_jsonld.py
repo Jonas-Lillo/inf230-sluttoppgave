@@ -9,6 +9,9 @@ import json
 import sqlite3
 from pathlib import Path
 
+# Used at the end to check that the JSON-LD file can be read back.
+from rdflib import Graph
+
 # The folder this script is in. All other files are found from here.
 FOLDER = Path(__file__).parent
 
@@ -47,8 +50,83 @@ load_csv("explanation")
 load_csv("assessment")
 db.commit()
 
+# Step 2: ask the six competency questions
 
-# Step 2: read the data back out and turn it into JSON-LD
+# The six questions from the top of creditsystem.ttl, each written as a SELECT query.
+# This shows that the database can really answer what the ontology promises.
+# Kari has two decisions (the loan model and the review model), so question 2 gives two rows.
+questions = [
+    ("CQ1: What is Kari's debt ratio?",
+     """SELECT a.name, r.value
+        FROM debt_ratio r JOIN loan_applicant a ON a.applicant_id = r.applicant_id
+        WHERE a.name = 'Kari'"""),
+    ("CQ2: Did Kari get the loan? (1 = yes)",
+     """SELECT d.decision_id, m.name, d.got_loan
+        FROM decision d
+        JOIN loan_applicant a ON a.applicant_id = d.applicant_id
+        JOIN model m ON m.model_id = d.model_id
+        WHERE a.name = 'Kari'"""),
+    ("CQ3: What counted most against the loan? (debt in NOK)",
+     """SELECT d.amount_nok
+        FROM explanation e JOIN debt d ON d.debt_id = e.against_debt_id"""),
+    ("CQ4: What counted most in favour of the loan? (income in NOK)",
+     """SELECT i.amount_nok
+        FROM explanation e JOIN income i ON i.income_id = e.for_income_id"""),
+    ("CQ5: Is the model uncertain? (1 = yes)",
+     """SELECT d.decision_id, u.value
+        FROM decision d JOIN uncertainty_score u ON u.score_id = d.score_id"""),
+    ("CQ6: Does the explanation go to the data scientist? (1 = yes)",
+     """SELECT a.assessment_id, a.sent_to_data_scientist, s.name
+        FROM assessment a LEFT JOIN data_scientist s
+             ON s.data_scientist_id = a.data_scientist_id"""),
+]
+
+# Asks each question and prints the answer, one row per line.
+for question, query in questions:
+    print(question)
+    for row in db.execute(query):
+        print("   ", tuple(row))
+
+
+# Step 3: check that the stored numbers follow the rules
+
+# The debt ratio, the loan answer, the uncertainty score and "sent" are all worked out
+# from Kari's debt and income, but they are stored as separate numbers. Nothing else stops
+# someone from changing one in a CSV file and forgetting the others, so each check below
+# looks for rows that break a rule. A good check finds zero rows.
+checks = [
+    ("Debt ratio = debt / income",
+     """SELECT r.debt_ratio_id
+        FROM debt_ratio r
+        JOIN debt d   ON d.applicant_id = r.applicant_id
+        JOIN income i ON i.applicant_id = r.applicant_id
+        WHERE ABS(r.value - d.amount_nok * 1.0 / i.amount_nok) > 0.01"""),
+    ("Loan (got_loan) = debt ratio below 4.5",
+     """SELECT d.decision_id
+        FROM decision d JOIN debt_ratio r ON r.applicant_id = d.applicant_id
+        WHERE d.got_loan != (r.value < 4.5)"""),
+    ("Uncertainty = debt ratio between 4 and 5",
+     """SELECT d.decision_id
+        FROM decision d
+        JOIN debt_ratio r        ON r.applicant_id = d.applicant_id
+        JOIN uncertainty_score u ON u.score_id = d.score_id
+        WHERE u.value != (r.value > 4 AND r.value < 5)"""),
+    ("Sent to data scientist = uncertainty 1",
+     """SELECT a.assessment_id
+        FROM assessment a JOIN uncertainty_score u ON u.score_id = a.score_id
+        WHERE a.sent_to_data_scientist != u.value"""),
+]
+
+# Runs each check. If a rule is broken, the script stops here with a message,
+# so a JSON-LD file with wrong data is never written.
+for name, query in checks:
+    broken = [row[0] for row in db.execute(query)]
+    print("OK    " + name if not broken else "FAIL  " + name, broken if broken else "")
+    if broken:
+        raise SystemExit(f"Check failed: {name}")
+
+
+# Step 4: read the data back out and turn it into JSON-LD
 
 # Every thing in the data gets one entry here, found by its ID.
 things = {}
@@ -151,7 +229,7 @@ for row in db.execute("SELECT assessment_id, explanation_id, score_id, data_scie
 db.close()
 
 
-# Step 3: write the JSON-LD file
+# Step 5: write the JSON-LD file
 
 # The context tells a reader what the short names mean.
 # "@vocab" is the same address as ":" in creditsystem.ttl, so "Debt" here means :Debt there.
@@ -167,3 +245,13 @@ document = {
 with open(FOLDER / "creditsystem.jsonld", "w", encoding="utf-8") as file:
     json.dump(document, file, ensure_ascii=False, indent=2)
     file.write("\n")
+
+
+# Step 6: test the file
+
+# Reads the file back in as an RDF graph. If this works without errors, the file is
+# valid JSON-LD. The number of triples (one fact each, like "Kari has debt kari-debt")
+# shows how much information the graph holds.
+graph = Graph()
+graph.parse(FOLDER / "creditsystem.jsonld", format="json-ld")
+print("Number of RDF triples:", len(graph))

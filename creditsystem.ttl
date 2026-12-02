@@ -61,7 +61,8 @@ Competency questions:
 :DataScientist a owl:Class ;
     rdfs:label "Data scientist" ;
     rdfs:comment "DOLCE: agentive physical object. A real person who acts on purpose: the data scientist chooses how to handle an unsure case." ;
-    skos:definition "A data scientist is a person who assesses the debt ratio when 4 < debt ratio < 5." .
+    rdfs:comment "Rule: the data scientist gets the case when 4 < debt ratio < 5." ;
+    skos:definition "A data scientist is a person who assesses a debt ratio that the model is uncertain about." .
 
 # The total debt the loan applicant already has, in NOK.
 # Needed to calculate the debt ratio, and to show what counted against the loan.
@@ -96,7 +97,8 @@ Competency questions:
 :Decision a owl:Class ;
     rdfs:label "Decision" ;
     rdfs:comment "DOLCE: non-agentive social object. A piece of information created by the model; it cannot act by itself." ;
-    skos:definition "A decision is an answer that gives the loan applicant a loan when debt ratio < 4.5, and otherwise a rejection." .
+    rdfs:comment "Rule: loan when debt ratio < 4.5, otherwise rejection." ;
+    skos:definition "A decision is an answer that states whether the loan applicant gets a loan." .
 
 # The text telling the loan applicant that debt counted against the loan and income for it.
 # Needed so the applicant knows why they did or did not get the loan.
@@ -110,14 +112,16 @@ Competency questions:
 :UncertaintyScore a owl:Class ;
     rdfs:label "Uncertainty score" ;
     rdfs:comment "DOLCE: abstract region. A pure number, either 1 or 0." ;
-    skos:definition "An uncertainty score is a number that is 1 when 4 < debt ratio < 5, otherwise 0." .
+    rdfs:comment "Rule: 1 when 4 < debt ratio < 5, otherwise 0." ;
+    skos:definition "An uncertainty score is a number that states whether the model is uncertain (1) or not (0)." .
 
 # The check that sends the explanation to the data scientist when the uncertainty score is 1.
 # Needed so unsure explanations are stopped before they reach the loan applicant.
 :Assessment a owl:Class ;
     rdfs:label "Assessment" ;
     rdfs:comment "DOLCE: non-agentive social object. A piece of information created by the system; it cannot act by itself." ;
-    skos:definition "An assessment is an answer that sends the explanation to the data scientist when the uncertainty score is 1, and does not send it when the score is 0." .
+    rdfs:comment "Rule: the explanation is sent when the uncertainty score is 1, and not sent when it is 0." ;
+    skos:definition "An assessment is an answer that states whether an explanation is sent to a data scientist." .
 
 
 # Nothing can be two of these things at once. Debt can never also be income, and a person
