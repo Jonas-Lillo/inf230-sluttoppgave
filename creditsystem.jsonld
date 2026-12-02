@@ -1,0 +1,117 @@
+{
+  "@context": {
+    "@vocab": "http://example.org/inf230-term-project#",
+    "data": "http://example.org/inf230-term-project/data/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "data:loan-model",
+      "@type": "Model",
+      "hasName": "Lånemodell"
+    },
+    {
+      "@id": "data:scientist-1",
+      "@type": "DataScientist",
+      "hasName": "Dataforsker",
+      "assessesDebtRatio": [
+        {
+          "@id": "data:kari-ratio"
+        }
+      ]
+    },
+    {
+      "@id": "data:kari",
+      "@type": "LoanApplicant",
+      "hasName": "Kari",
+      "hasDebt": [
+        {
+          "@id": "data:kari-debt"
+        }
+      ],
+      "hasIncome": [
+        {
+          "@id": "data:kari-income"
+        }
+      ],
+      "hasDebtRatio": [
+        {
+          "@id": "data:kari-ratio"
+        }
+      ]
+    },
+    {
+      "@id": "data:kari-debt",
+      "@type": "Debt",
+      "hasAmount": {
+        "@value": "2580000",
+        "@type": "xsd:decimal"
+      }
+    },
+    {
+      "@id": "data:kari-income",
+      "@type": "Income",
+      "hasAmount": {
+        "@value": "600000",
+        "@type": "xsd:decimal"
+      }
+    },
+    {
+      "@id": "data:kari-ratio",
+      "@type": "DebtRatio",
+      "hasValue": {
+        "@value": "4.3",
+        "@type": "xsd:decimal"
+      }
+    },
+    {
+      "@id": "data:kari-uncertainty",
+      "@type": "UncertaintyScore",
+      "hasValue": {
+        "@value": "1",
+        "@type": "xsd:decimal"
+      }
+    },
+    {
+      "@id": "data:kari-decision",
+      "@type": "Decision",
+      "gotLoan": true,
+      "concernsApplicant": {
+        "@id": "data:kari"
+      },
+      "madeBy": {
+        "@id": "data:loan-model"
+      },
+      "hasUncertaintyScore": {
+        "@id": "data:kari-uncertainty"
+      }
+    },
+    {
+      "@id": "data:kari-explanation",
+      "@type": "Explanation",
+      "explains": {
+        "@id": "data:kari-decision"
+      },
+      "countedMostAgainst": {
+        "@id": "data:kari-debt"
+      },
+      "countedMostFor": {
+        "@id": "data:kari-income"
+      }
+    },
+    {
+      "@id": "data:kari-assessment",
+      "@type": "Assessment",
+      "sentToDataScientist": true,
+      "assesses": {
+        "@id": "data:kari-explanation"
+      },
+      "basedOn": {
+        "@id": "data:kari-uncertainty"
+      },
+      "sentTo": {
+        "@id": "data:scientist-1"
+      }
+    }
+  ]
+}
