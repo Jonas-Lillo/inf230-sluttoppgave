@@ -1,12 +1,31 @@
 # Participants: Karl Jonas Alfredsen, Jonas Lillo Stenberg, Iver Rannug Fossan. Group 26.
+#
+# This file is the dictionary for our loan system. It describes the kinds of things the
+# system talks about and how they are connected. Kari herself is not in here. She and her
+# numbers are in the CSV files and in creditsystem.jsonld.
+#
+# The story is simple. Kari applies for a loan and tells us her debt and her income.
+# The model divides her debt by her income. If the result is under 4.5 she gets the loan.
+# Then the system writes an explanation: her debt counted against her, her income for her.
+# If the result is somewhere between 4 and 5, the model is not sure, so a data scientist
+# looks at the explanation before Kari gets it.
+#
+# Every line below is really a short sentence. ":LoanApplicant a owl:Class" just means
+# "a loan applicant is a kind of thing". A semicolon means we are still talking about the
+# same thing, and a full stop ends it.
 
+# ":" is how we refer to our ontology. :LoanApplicant means this address + LoanApplicant.
 @prefix :       <http://example.org/inf230-term-project#> .
-@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+# owl: makes the file readable for ontology tools like Protégé.
 @prefix owl:    <http://www.w3.org/2002/07/owl#> .
-@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+# rdfs: sets what each link connects (domain, range), and adds labels and comments.
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+# skos: shared standard, so any tool recognises skos:definition as the definition.
 @prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+# xsd: specifies the datatype.
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
 
+# A short description of the whole thing, and the six questions it has to be able to answer.
 <http://example.org/inf230-term-project>
     a owl:Ontology ;
     rdfs:label "Explaining loan decisions – term project" ;
@@ -22,139 +41,191 @@ Competency questions:
 5. Is the model uncertain?                           4 < debt ratio < 5 gives 1, otherwise 0
 6. Does the explanation go to the data scientist?    uncertainty score = 1 gives yes, otherwise no""" .
 
-#  Classes (10)
-#  Every class has a definition of the form "An X is a [genus] that [differentia]",
-#  and a comment naming its DOLCE category.
 
+# Here are the ten kinds of things in the story.
+#
+# Each one has a name, a note about where it fits in DOLCE (a common way of sorting
+# everything that exists), and a definition. The definitions all follow the same pattern:
+# first what group the thing belongs to, then what makes it different from the rest of
+# that group. A loan applicant is a person, but one who applies for a loan.
+
+# The person applying for the loan. Needed so debt, income and the decision
+# can be tied to the right person.
 :LoanApplicant a owl:Class ;
     rdfs:label "Loan applicant" ;
-    rdfs:comment "DOLCE: agentive physical object, something physical that acts with intent." ;
+    rdfs:comment "DOLCE: agentive physical object. A real person who acts on purpose: Kari chooses to apply for a loan." ;
     skos:definition "A loan applicant is a person who applies for a loan and states income and debt in NOK." .
 
+# The person who checks the explanation when the uncertainty score is 1.
+# Needed so a human looks at unsure cases before the loan applicant gets the explanation.
 :DataScientist a owl:Class ;
     rdfs:label "Data scientist" ;
-    rdfs:comment "DOLCE: agentive physical object, something physical that acts with intent." ;
+    rdfs:comment "DOLCE: agentive physical object. A real person who acts on purpose: the data scientist chooses how to handle an unsure case." ;
     skos:definition "A data scientist is a person who assesses the debt ratio when 4 < debt ratio < 5." .
 
+# The total debt the loan applicant already has, in NOK.
+# Needed to calculate the debt ratio, and to show what counted against the loan.
 :Debt a owl:Class ;
     rdfs:label "Debt" ;
-    rdfs:comment "DOLCE: non-agentive social object, something that exists because people created it." ;
+    rdfs:comment "DOLCE: non-agentive social object. Debt only exists because people agreed on it, and it cannot act by itself." ;
     skos:definition "Debt is an amount in NOK that is the total debt the loan applicant already has." .
 
+# The total income the loan applicant already has, in NOK.
+# Needed to calculate the debt ratio, and to show what counted in favour of the loan.
 :Income a owl:Class ;
     rdfs:label "Income" ;
-    rdfs:comment "DOLCE: non-agentive social object, something that exists because people created it." ;
+    rdfs:comment "DOLCE: non-agentive social object. Income only exists because people agreed on it, and it cannot act by itself." ;
     skos:definition "Income is an amount in NOK that is the total income the loan applicant already has." .
 
+# Debt divided by income.
+# Needed because both the decision and the uncertainty score are based on it.
 :DebtRatio a owl:Class ;
     rdfs:label "Debt ratio" ;
-    rdfs:comment "DOLCE: abstract region, a pure number or value." ;
+    rdfs:comment "DOLCE: abstract region. A pure number: 4.3 is the same 4.3 no matter who calculates it." ;
     skos:definition "A debt ratio is a number that is debt divided by income." .
 
+# The program that makes the decision.
+# Needed so we know which program decided.
 :Model a owl:Class ;
     rdfs:label "Model" ;
-    rdfs:comment "DOLCE: non-agentive social object, something that exists because people created it." ;
+    rdfs:comment "DOLCE: non-agentive social object. A program made by people. It follows fixed rules and has no will of its own." ;
     skos:definition "A model is a program that makes a decision on whether the loan applicant gets a loan, based on the debt ratio." .
 
+# The answer the loan applicant gets: loan or rejection.
+# Needed to answer whether the applicant got the loan.
 :Decision a owl:Class ;
     rdfs:label "Decision" ;
-    rdfs:comment "DOLCE: non-agentive social object, something that exists because people created it." ;
+    rdfs:comment "DOLCE: non-agentive social object. A piece of information created by the model; it cannot act by itself." ;
     skos:definition "A decision is an answer that gives the loan applicant a loan when debt ratio < 4.5, and otherwise a rejection." .
 
+# The text telling the loan applicant that debt counted against the loan and income for it.
+# Needed so the applicant knows why they did or did not get the loan.
 :Explanation a owl:Class ;
     rdfs:label "Explanation" ;
-    rdfs:comment "DOLCE: non-agentive social object, something that exists because people created it." ;
+    rdfs:comment "DOLCE: non-agentive social object. A piece of information created by the system; it cannot act by itself." ;
     skos:definition "An explanation is a text that states that debt counted against and income counted in favour of the decision." .
 
+# A number that is 1 when the debt ratio is between 4 and 5, otherwise 0.
+# Needed to decide whether the explanation goes to the data scientist first.
 :UncertaintyScore a owl:Class ;
     rdfs:label "Uncertainty score" ;
-    rdfs:comment "DOLCE: abstract region, a pure number or value." ;
+    rdfs:comment "DOLCE: abstract region. A pure number, either 1 or 0." ;
     skos:definition "An uncertainty score is a number that is 1 when 4 < debt ratio < 5, otherwise 0." .
 
+# The check that sends the explanation to the data scientist when the uncertainty score is 1.
+# Needed so unsure explanations are stopped before they reach the loan applicant.
 :Assessment a owl:Class ;
     rdfs:label "Assessment" ;
-    rdfs:comment "DOLCE: non-agentive social object, something that exists because people created it." ;
+    rdfs:comment "DOLCE: non-agentive social object. A piece of information created by the system; it cannot act by itself." ;
     skos:definition "An assessment is an answer that sends the explanation to the data scientist when the uncertainty score is 1, and does not send it when the score is 0." .
 
-#  Disjoint classes: nothing can belong to two of these classes at the same time.
+
+# Nothing can be two of these things at once. Debt can never also be income, and a person
+# can never also be a decision. Writing this down lets a program catch that kind of mix-up.
 
 [] a owl:AllDisjointClasses ;
     owl:members ( :LoanApplicant :DataScientist :Debt :Income :DebtRatio
                   :Model :Decision :Explanation :UncertaintyScore :Assessment ) .
 
-#  Object properties: link one individual to another.
 
+# These are the ways things can be connected to each other.
+#
+# "domain" is where the connection starts and "range" is where it ends up. Some of them are
+# marked as functional, which just means there can only be one. A decision is made by one
+# model, never two. Each of these connections turns into a foreign key in schema.sql.
+
+# Loan applicant to their debt. Needed to find the debt behind the debt ratio.
 :hasDebt a owl:ObjectProperty ;
     rdfs:label "has debt" ;
     rdfs:domain :LoanApplicant ; rdfs:range :Debt .
 
+# Loan applicant to their income. Needed to find the income behind the debt ratio.
 :hasIncome a owl:ObjectProperty ;
     rdfs:label "has income" ;
     rdfs:domain :LoanApplicant ; rdfs:range :Income .
 
+# Loan applicant to their debt ratio. Only one, since an applicant has one debt ratio at a time.
 :hasDebtRatio a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "has debt ratio" ;
     rdfs:domain :LoanApplicant ; rdfs:range :DebtRatio .
 
+# Decision to the loan applicant it is about. Needed to know whose decision it is.
 :concernsApplicant a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "concerns applicant" ;
     rdfs:domain :Decision ; rdfs:range :LoanApplicant .
 
+# Decision to the model that made it. Needed to know which program decided.
 :madeBy a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "made by" ;
     rdfs:domain :Decision ; rdfs:range :Model .
 
+# Decision to its uncertainty score. Needed to know if the model was unsure.
 :hasUncertaintyScore a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "has uncertainty score" ;
     rdfs:domain :Decision ; rdfs:range :UncertaintyScore .
 
+# Explanation to the decision it explains. Needed so each explanation belongs to one decision.
 :explains a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "explains" ;
     rdfs:domain :Explanation ; rdfs:range :Decision .
 
+# Explanation to the debt. Needed to show what counted most against the loan.
 :countedMostAgainst a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "counted most against" ;
     rdfs:domain :Explanation ; rdfs:range :Debt .
 
+# Explanation to the income. Needed to show what counted most in favour of the loan.
 :countedMostFor a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "counted most for" ;
     rdfs:domain :Explanation ; rdfs:range :Income .
 
+# Assessment to the explanation it checks. Needed to know which explanation may be sent on.
 :assesses a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "assesses" ;
     rdfs:domain :Assessment ; rdfs:range :Explanation .
 
+# Assessment to the uncertainty score. Needed because the score decides where the explanation goes.
 :basedOn a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "based on" ;
     rdfs:domain :Assessment ; rdfs:range :UncertaintyScore .
 
+# Assessment to the data scientist. Needed to show who gets the unsure explanation.
+# Left out when nothing is sent.
 :sentTo a owl:ObjectProperty ;
     rdfs:label "sent to" ;
     rdfs:domain :Assessment ; rdfs:range :DataScientist .
 
+# Data scientist to the debt ratio they check. Needed to show which unsure case they look at.
 :assessesDebtRatio a owl:ObjectProperty ;
     rdfs:label "assesses debt ratio" ;
     rdfs:domain :DataScientist ; rdfs:range :DebtRatio .
 
-#  Data properties: link an individual to a value (text, number, yes/no).
 
+# These hold plain values, like a name, an amount of money, or a yes or no.
+# Each of them becomes an ordinary column in schema.sql.
+
+# A name as text. Needed so people and models can be shown by name.
 :hasName a owl:DatatypeProperty ;
     rdfs:label "has name" ;
     rdfs:range xsd:string .
 
+# An amount in NOK for debt or income. Needed to calculate the debt ratio.
 :hasAmount a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "has amount" ;
     rdfs:comment "Amount in NOK." ;
     rdfs:domain [ owl:unionOf ( :Debt :Income ) ] ; rdfs:range xsd:decimal .
 
+# The number in a debt ratio or an uncertainty score. Needed to compare it with 4, 4.5 and 5.
 :hasValue a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "has value" ;
     rdfs:domain [ owl:unionOf ( :DebtRatio :UncertaintyScore ) ] ; rdfs:range xsd:decimal .
 
+# Yes or no for the decision. Needed to answer whether the applicant got the loan.
 :gotLoan a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "got loan" ;
     rdfs:domain :Decision ; rdfs:range xsd:boolean .
 
+# Yes or no for the assessment. Needed to answer whether the explanation goes to the data scientist.
 :sentToDataScientist a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "sent to data scientist" ;
     rdfs:domain :Assessment ; rdfs:range xsd:boolean .
