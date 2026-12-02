@@ -1,0 +1,147 @@
+{
+    "@context": {
+        "@vocab": "http://example.org/inf230-oppgaveB#",
+        "data": "http://example.org/inf230-oppgaveB/data/"
+    },
+    "@graph": [
+        {
+            "@id": "data:P1",
+            "@type": "Lånesøker",
+            "harId": "P1",
+            "harNavn": "Kari"
+        },
+        {
+            "@id": "data:P2",
+            "@type": "Dataforsker",
+            "harId": "P2",
+            "harNavn": "Ola"
+        },
+        {
+            "@id": "data:SM1",
+            "@type": "Scoringsmodell",
+            "harId": "SM1",
+            "harVersjon": "v4",
+            "harModelltype": {
+                "@id": "data:MT1"
+            }
+        },
+        {
+            "@id": "data:A1",
+            "@type": "Avgjørelse",
+            "harId": "A1",
+            "tattAutomatisk": true,
+            "gjelderLånesøker": {
+                "@id": "data:P1"
+            },
+            "tattAv": {
+                "@id": "data:SM1"
+            }
+        },
+        {
+            "@id": "data:F1",
+            "@type": "Forklaring",
+            "harId": "F1",
+            "harNavn": "Forklaring 8817a",
+            "forklarer": {
+                "@id": "data:A1"
+            },
+            "lagetMed": {
+                "@id": "data:FM1"
+            }
+        },
+        {
+            "@id": "data:FM1",
+            "@type": "TesterUtenfra",
+            "harId": "FM1",
+            "harNavn": "Additiv faktorfordeling",
+            "passerModelltype": [
+                {
+                    "@id": "data:MT1"
+                }
+            ],
+            "bestårAvSøknadsfaktor": [
+                {
+                    "@id": "data:SF1"
+                },
+                {
+                    "@id": "data:SF2"
+                },
+                {
+                    "@id": "data:SF3"
+                }
+            ]
+        },
+        {
+            "@id": "data:SF1",
+            "@type": "Søknadsfaktor",
+            "harId": "SF1",
+            "harNavn": "Gjeldsgrad"
+        },
+        {
+            "@id": "data:SF2",
+            "@type": "Søknadsfaktor",
+            "harId": "SF2",
+            "harNavn": "Betalingsanmerkninger"
+        },
+        {
+            "@id": "data:SF3",
+            "@type": "Søknadsfaktor",
+            "harId": "SF3",
+            "harNavn": "Lånebeløp"
+        },
+        {
+            "@id": "data:FU1",
+            "@type": "TaltMot",
+            "harId": "FU1",
+            "harNavn": "Utsagn om gjeldsgrad",
+            "harBidragsverdi": 0.38,
+            "erDelAvForklaring": {
+                "@id": "data:F1"
+            },
+            "gjelderSøknadsfaktor": {
+                "@id": "data:SF1"
+            }
+        },
+        {
+            "@id": "data:FU2",
+            "@type": "TaltMot",
+            "harId": "FU2",
+            "harNavn": "Utsagn om betalingsanmerkninger",
+            "harBidragsverdi": 0.54,
+            "erDelAvForklaring": {
+                "@id": "data:F1"
+            },
+            "gjelderSøknadsfaktor": {
+                "@id": "data:SF2"
+            }
+        },
+        {
+            "@id": "data:FU3",
+            "@type": "TaltFor",
+            "harId": "FU3",
+            "harNavn": "Utsagn om lånebeløp",
+            "harBidragsverdi": 0.08,
+            "erDelAvForklaring": {
+                "@id": "data:F1"
+            },
+            "gjelderSøknadsfaktor": {
+                "@id": "data:SF3"
+            }
+        },
+        {
+            "@id": "data:V1",
+            "@type": "Vurdering",
+            "harId": "V1",
+            "harForståelighetstall": 0.81,
+            "vurdererForklaring": {
+                "@id": "data:F1"
+            }
+        },
+        {
+            "@id": "data:MT1",
+            "@type": "LukketModell",
+            "harId": "MT1",
+            "harNavn": "Lukket modelltype"
+        }
+    ]
+}

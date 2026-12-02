@@ -1,0 +1,678 @@
+# INF230 worksheet B - domain ontology
+# Domain of knowledge: explainability and explanations
+# Scenario (from B.1): an automated credit assessment platform that takes loan
+# decisions with a model, and a semantic explanation service that produces
+# explanations of those decisions for different stakeholders.
+# Group 26, autumn 2026.
+#
+# External namespaces: RDF, RDFS, XML Schema, OWL, SKOS only, as B.3 requires.
+# Taxonomy: four root classes, exactly three levels, tree structured, no diamonds.
+# Genus-differentia definitions are given as skos:definition, as B.2 requires.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix xs:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix cx:    <https://w3id.org/inf230/2026/g26/credit-explanation#> .
+
+<https://w3id.org/inf230/2026/g26/credit-explanation>
+    a owl:Ontology ;
+    rdfs:label "Credit decision explanation ontology"@en ,
+               "Ontologi for forklaring av kredittbeslutninger"@nb ;
+    rdfs:comment """Domain ontology for the explanation service of an automated
+credit assessment platform. Scope is fixed by the six competency questions in
+worksheet B.1. The internal construction of the scoring model, the operation of
+the platform, and the management of its data are outside the scope."""@en ;
+    owl:versionInfo "0.1.0, INF230 worksheet B, group 26" .
+
+
+###############################################################################
+#  Root 1: information objects
+#
+#  Everything the explanation service stores and reasons about: the decisions,
+#  the explanations of them, what those explanations say, and the records of
+#  having checked them.
+###############################################################################
+
+cx:InformationObject
+    a owl:Class ;
+    rdfs:label "information object"@en , "informasjonsobjekt"@nb ;
+    rdfs:comment "Content that is about something and can be recorded, copied and communicated without ceasing to be the same content. DOLCE: non-agentive social object."@en .
+
+### Level 2 -----------------------------------------------------------------
+
+cx:CreditDecision
+    a owl:Class ;
+    rdfs:subClassOf cx:InformationObject ;
+    rdfs:label "credit decision"@en , "kredittbeslutning"@nb ;
+    skos:definition "An information object that records the outcome the platform reached on one loan application, together with the time at which it was reached."@en .
+
+cx:Explanation
+    a owl:Class ;
+    rdfs:subClassOf cx:InformationObject ;
+    rdfs:label "explanation"@en , "forklaring"@nb ;
+    skos:definition "An information object that makes a credit decision intelligible to an addressee by relating it to the factors of the application that the addressee can recognise."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+                      owl:onProperty cx:explains ;
+                      owl:someValuesFrom cx:CreditDecision ] .
+
+cx:FactorStatement
+    a owl:Class ;
+    rdfs:subClassOf cx:InformationObject ;
+    rdfs:label "factor statement"@en , "faktorutsagn"@nb ;
+    skos:definition "An information object that forms part of an explanation and says one thing about exactly one application factor."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+                      owl:onProperty cx:concernsFactor ;
+                      owl:qualifiedCardinality "1"^^xs:nonNegativeInteger ;
+                      owl:onClass cx:ApplicationFactor ] .
+
+cx:ApplicationFactor
+    a owl:Class ;
+    rdfs:subClassOf cx:InformationObject ;
+    rdfs:label "application factor"@en , "søknadsfaktor"@nb ;
+    skos:definition "An information object that names one respect in which loan applications differ and that the platform takes into account."@en .
+
+cx:ExplanationMethod
+    a owl:Class ;
+    rdfs:subClassOf cx:InformationObject ;
+    rdfs:label "explanation method"@en , "forklaringsmetode"@nb ;
+    skos:definition "An information object that prescribes a repeatable procedure for obtaining explanations of credit decisions."@en .
+
+cx:ModelType
+    a owl:Class ;
+    rdfs:subClassOf cx:InformationObject ;
+    rdfs:label "model type"@en , "modelltype"@nb ;
+    skos:definition "An information object that names a kind of scoring model, so that methods can be declared suitable for the kind rather than for each model separately."@en .
+
+cx:AssessmentRecord
+    a owl:Class ;
+    rdfs:subClassOf cx:InformationObject ;
+    rdfs:label "assessment record"@en , "vurderingsnotat"@nb ;
+    skos:definition "An information object that records the outcome of checking one explanation against a stated criterion, and whether it may be put before the applicant."@en .
+
+### Level 3 -----------------------------------------------------------------
+
+cx:Approval
+    a owl:Class ;
+    rdfs:subClassOf cx:CreditDecision ;
+    rdfs:label "approval"@en , "innvilgelse"@nb ;
+    skos:definition "A credit decision that grants the loan applied for on the terms applied for."@en .
+
+cx:Rejection
+    a owl:Class ;
+    rdfs:subClassOf cx:CreditDecision ;
+    rdfs:label "rejection"@en , "avslag"@nb ;
+    skos:definition "A credit decision that refuses the loan applied for."@en .
+
+cx:ReferralToManualReview
+    a owl:Class ;
+    rdfs:subClassOf cx:CreditDecision ;
+    rdfs:label "referral to manual review"@en , "henvisning til manuell behandling"@nb ;
+    skos:definition "A credit decision that neither grants nor refuses the loan, but hands the application to a human adviser for a decision."@en .
+
+cx:FactorAttributionExplanation
+    a owl:Class ;
+    rdfs:subClassOf cx:Explanation ;
+    rdfs:label "factor attribution explanation"@en , "faktorattribusjonsforklaring"@nb ;
+    skos:definition "An explanation that accounts for a credit decision by distributing it over the application factors, stating for each factor how much and in which direction it told."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+                      owl:onProperty cx:hasFactorStatement ;
+                      owl:someValuesFrom [ a owl:Class ;
+                                           owl:unionOf ( cx:PositiveContribution cx:NegativeContribution ) ] ] .
+
+cx:CounterfactualExplanation
+    a owl:Class ;
+    rdfs:subClassOf cx:Explanation ;
+    rdfs:label "counterfactual explanation"@en , "kontrafaktisk forklaring"@nb ;
+    skos:definition "An explanation that accounts for a credit decision by stating the changes to the application factors that would have brought about a different outcome."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+                      owl:onProperty cx:hasFactorStatement ;
+                      owl:someValuesFrom cx:RequiredChange ] .
+
+cx:RuleBasedExplanation
+    a owl:Class ;
+    rdfs:subClassOf cx:Explanation ;
+    rdfs:label "rule based explanation"@en , "regelbasert forklaring"@nb ;
+    skos:definition "An explanation that accounts for a credit decision by citing the decision rules that the application was found to satisfy or violate."@en .
+
+cx:PositiveContribution
+    a owl:Class ;
+    rdfs:subClassOf cx:FactorStatement ;
+    rdfs:label "positive contribution"@en , "positivt bidrag"@nb ;
+    skos:definition "A factor statement that reports its factor as having told in favour of the outcome that was reached, and that carries the weight with which it did so."@en .
+
+cx:NegativeContribution
+    a owl:Class ;
+    rdfs:subClassOf cx:FactorStatement ;
+    rdfs:label "negative contribution"@en , "negativt bidrag"@nb ;
+    skos:definition "A factor statement that reports its factor as having told against the outcome that was reached, and that carries the weight with which it did so."@en .
+
+cx:RequiredChange
+    a owl:Class ;
+    rdfs:subClassOf cx:FactorStatement ;
+    rdfs:label "required change"@en , "nødvendig endring"@nb ;
+    skos:definition "A factor statement that reports the value its factor would have had to take for a different outcome to have been reached."@en .
+
+cx:FinancialPositionFactor
+    a owl:Class ;
+    rdfs:subClassOf cx:ApplicationFactor ;
+    rdfs:label "financial position factor"@en , "økonomifaktor"@nb ;
+    skos:definition "An application factor drawn from the applicant's present income, assets and obligations."@en .
+
+cx:CreditHistoryFactor
+    a owl:Class ;
+    rdfs:subClassOf cx:ApplicationFactor ;
+    rdfs:label "credit history factor"@en , "kreditthistorikkfaktor"@nb ;
+    skos:definition "An application factor drawn from the applicant's record of past borrowing and repayment."@en .
+
+cx:LoanTermsFactor
+    a owl:Class ;
+    rdfs:subClassOf cx:ApplicationFactor ;
+    rdfs:label "loan terms factor"@en , "lånevilkårsfaktor"@nb ;
+    skos:definition "An application factor drawn from what is being applied for rather than from the applicant, such as the amount, the term or the purpose."@en .
+
+cx:IntrinsicExplanationMethod
+    a owl:Class ;
+    rdfs:subClassOf cx:ExplanationMethod ;
+    rdfs:label "intrinsic explanation method"@en , "iboende forklaringsmetode"@nb ;
+    skos:definition "An explanation method that obtains the explanation by reading off the structure of a scoring model that was constrained to be human readable while it was being fitted."@en .
+
+cx:PostHocExplanationMethod
+    a owl:Class ;
+    rdfs:subClassOf cx:ExplanationMethod ;
+    rdfs:label "post hoc explanation method"@en , "etterfølgende forklaringsmetode"@nb ;
+    skos:definition "An explanation method that derives the explanation from an already fitted scoring model by probing it from outside, without altering it."@en .
+
+cx:TransparentModelType
+    a owl:Class ;
+    rdfs:subClassOf cx:ModelType ;
+    rdfs:label "transparent model type"@en , "gjennomsiktig modelltype"@nb ;
+    skos:definition "A model type whose input to output mapping can be surveyed by a competent person in the very form in which the model is fitted."@en .
+
+cx:OpaqueModelType
+    a owl:Class ;
+    rdfs:subClassOf cx:ModelType ;
+    rdfs:label "opaque model type"@en , "ugjennomsiktig modelltype"@nb ;
+    skos:definition "A model type whose input to output mapping cannot be surveyed by a competent person in the form in which the model is fitted, so that explanation requires a further procedure."@en .
+
+cx:ComprehensibilityAssessment
+    a owl:Class ;
+    rdfs:subClassOf cx:AssessmentRecord ;
+    rdfs:label "comprehensibility assessment"@en , "forståelighetsvurdering"@nb ;
+    skos:definition "An assessment record that reports how far the addressees the explanation was written for restate its content correctly."@en .
+
+cx:FidelityAssessment
+    a owl:Class ;
+    rdfs:subClassOf cx:AssessmentRecord ;
+    rdfs:label "fidelity assessment"@en , "troskapsvurdering"@nb ;
+    skos:definition "An assessment record that reports how closely the explanation agrees with the scoring model whose decision it explains."@en .
+
+
+###############################################################################
+#  Root 2: agents
+###############################################################################
+
+cx:Agent
+    a owl:Class ;
+    rdfs:label "agent"@en , "aktør"@nb ;
+    rdfs:comment "An entity that can act deliberately, be addressed, and be held answerable. DOLCE: agentive physical object for people, agentive social object for organisations."@en .
+
+### Level 2 -----------------------------------------------------------------
+
+cx:HumanAgent
+    a owl:Class ;
+    rdfs:subClassOf cx:Agent ;
+    rdfs:label "human agent"@en , "menneskelig aktør"@nb ;
+    skos:definition "An agent that is an individual human being."@en .
+
+cx:OrganisationalAgent
+    a owl:Class ;
+    rdfs:subClassOf cx:Agent ;
+    rdfs:label "organisational agent"@en , "organisasjonsaktør"@nb ;
+    skos:definition "An agent that is a collective constituted by rules and acting through the human agents who occupy positions in it."@en .
+
+### Level 3 -----------------------------------------------------------------
+
+cx:LoanApplicant
+    a owl:Class ;
+    rdfs:subClassOf cx:HumanAgent ;
+    rdfs:label "loan applicant"@en , "lånesøker"@nb ;
+    skos:definition "A human agent who has applied for a loan and is the subject of the credit decision taken on that application."@en .
+
+cx:CustomerAdviser
+    a owl:Class ;
+    rdfs:subClassOf cx:HumanAgent ;
+    rdfs:label "customer adviser"@en , "kunderådgiver"@nb ;
+    skos:definition "A human agent who presents a credit decision and its explanation to the applicant, and who judges beforehand whether the explanation is fit to be presented."@en .
+
+cx:DataScientist
+    a owl:Class ;
+    rdfs:subClassOf cx:HumanAgent ;
+    rdfs:label "data scientist"@en , "dataforsker"@nb ;
+    skos:definition "A human agent who chooses and maintains the explanation methods used on the platform and to whom badly explained decisions are escalated."@en .
+
+cx:LendingInstitution
+    a owl:Class ;
+    rdfs:subClassOf cx:OrganisationalAgent ;
+    rdfs:label "lending institution"@en , "långiver"@nb ;
+    skos:definition "An organisational agent that operates the platform, grants the loans, and answers for the explanations issued with its decisions."@en .
+
+cx:SupervisoryAuthority
+    a owl:Class ;
+    rdfs:subClassOf cx:OrganisationalAgent ;
+    rdfs:label "supervisory authority"@en , "tilsynsmyndighet"@nb ;
+    skos:definition "An organisational agent empowered to set and enforce the requirements that explanations of credit decisions must satisfy."@en .
+
+
+###############################################################################
+#  Root 3: software components
+#
+#  In scope because B.1 puts the construction of the system inside the domain.
+#  How any single component is built internally is outside it.
+###############################################################################
+
+cx:SoftwareComponent
+    a owl:Class ;
+    rdfs:label "software component"@en , "programvarekomponent"@nb ;
+    rdfs:comment "A part of the platform that is deployed and runs as a unit. DOLCE: non-agentive social object for the component as designed; a running copy would be a non-agentive physical object."@en .
+
+### Level 2 -----------------------------------------------------------------
+
+cx:ScoringComponent
+    a owl:Class ;
+    rdfs:subClassOf cx:SoftwareComponent ;
+    rdfs:label "scoring component"@en , "skåringskomponent"@nb ;
+    skos:definition "A software component that takes a loan application and returns the credit decision on it."@en .
+
+cx:ExplanationComponent
+    a owl:Class ;
+    rdfs:subClassOf cx:SoftwareComponent ;
+    rdfs:label "explanation component"@en , "forklaringskomponent"@nb ;
+    skos:definition "A software component that produces or holds explanations of credit decisions rather than taking them."@en .
+
+### Level 3 -----------------------------------------------------------------
+
+cx:CreditScoringModel
+    a owl:Class ;
+    rdfs:subClassOf cx:ScoringComponent ;
+    rdfs:label "credit scoring model"@en , "kredittskåringsmodell"@nb ;
+    skos:definition "A scoring component that reaches its decision from parameters fitted on past applications rather than from rules laid down in advance."@en .
+
+cx:RuleEngine
+    a owl:Class ;
+    rdfs:subClassOf cx:ScoringComponent ;
+    rdfs:label "rule engine"@en , "regelmotor"@nb ;
+    skos:definition "A scoring component that reaches its decision by applying rules laid down in advance by the lending institution."@en .
+
+cx:ExplanationGenerator
+    a owl:Class ;
+    rdfs:subClassOf cx:ExplanationComponent ;
+    rdfs:label "explanation generator"@en , "forklaringsgenerator"@nb ;
+    skos:definition "An explanation component that applies an explanation method to a credit decision and returns a new explanation."@en .
+
+cx:ExplanationStore
+    a owl:Class ;
+    rdfs:subClassOf cx:ExplanationComponent ;
+    rdfs:label "explanation store"@en , "forklaringslager"@nb ;
+    skos:definition "An explanation component that holds explanations as a graph so they can be retrieved and queried after the decision was taken."@en .
+
+
+###############################################################################
+#  Root 4: processes
+###############################################################################
+
+cx:ExplanationProcess
+    a owl:Class ;
+    rdfs:label "explanation process"@en , "forklaringsprosess"@nb ;
+    rdfs:comment "Something that happens, unfolds in time, and has explanations among its participants or its products. DOLCE: perdurant, specifically accomplishment."@en .
+
+### Level 2 -----------------------------------------------------------------
+
+cx:ExplanationGeneration
+    a owl:Class ;
+    rdfs:subClassOf cx:ExplanationProcess ;
+    rdfs:label "explanation generation"@en , "forklaringsgenerering"@nb ;
+    skos:definition "An explanation process that applies an explanation method to a credit decision and terminates in a new explanation."@en .
+
+cx:ExplanationAssessment
+    a owl:Class ;
+    rdfs:subClassOf cx:ExplanationProcess ;
+    rdfs:label "explanation assessment"@en , "forklaringsvurdering"@nb ;
+    skos:definition "An explanation process that checks an existing explanation against a stated criterion and terminates in an assessment record."@en .
+
+### Level 3 -----------------------------------------------------------------
+
+cx:AttributionComputation
+    a owl:Class ;
+    rdfs:subClassOf cx:ExplanationGeneration ;
+    rdfs:label "attribution computation"@en , "attribusjonsberegning"@nb ;
+    skos:definition "An explanation generation that distributes the decision over the application factors and produces one contribution statement per factor."@en .
+
+cx:CounterfactualSearch
+    a owl:Class ;
+    rdfs:subClassOf cx:ExplanationGeneration ;
+    rdfs:label "counterfactual search"@en , "kontrafaktisk søk"@nb ;
+    skos:definition "An explanation generation that searches for the smallest change to the application factors under which the platform would have reached a different outcome."@en .
+
+cx:AutomaticAssessment
+    a owl:Class ;
+    rdfs:subClassOf cx:ExplanationAssessment ;
+    rdfs:label "automatic assessment"@en , "automatisk vurdering"@nb ;
+    skos:definition "An explanation assessment carried out by the platform itself, by computation on the explanation and the decision alone."@en .
+
+cx:AdviserAssessment
+    a owl:Class ;
+    rdfs:subClassOf cx:ExplanationAssessment ;
+    rdfs:label "adviser assessment"@en , "rådgivervurdering"@nb ;
+    skos:definition "An explanation assessment carried out by a customer adviser reading the explanation before deciding whether to present it."@en .
+
+
+###############################################################################
+#  Object properties
+###############################################################################
+
+cx:explains a owl:ObjectProperty ;
+    rdfs:label "explains"@en , "forklarer"@nb ;
+    rdfs:domain cx:Explanation ; rdfs:range cx:CreditDecision ;
+    skos:definition "Relates an explanation to the credit decision it is an explanation of."@en .
+
+cx:hasExplanation a owl:ObjectProperty ;
+    rdfs:label "has explanation"@en , "har forklaring"@nb ;
+    owl:inverseOf cx:explains ;
+    skos:definition "Relates a credit decision to an explanation of it."@en .
+
+cx:hasFactorStatement a owl:ObjectProperty ;
+    rdfs:label "has factor statement"@en , "har faktorutsagn"@nb ;
+    rdfs:domain cx:Explanation ; rdfs:range cx:FactorStatement ;
+    skos:definition "Relates an explanation to one of the statements about single factors that make it up."@en .
+
+cx:concernsFactor a owl:ObjectProperty ;
+    rdfs:label "concerns factor"@en , "gjelder faktor"@nb ;
+    rdfs:domain cx:FactorStatement ; rdfs:range cx:ApplicationFactor ;
+    skos:definition "Relates a factor statement to the single application factor it is about."@en .
+
+cx:producedByMethod a owl:ObjectProperty ;
+    rdfs:label "produced by method"@en , "produsert med metode"@nb ;
+    rdfs:domain cx:Explanation ; rdfs:range cx:ExplanationMethod ;
+    skos:definition "Relates an explanation to the method that was followed in obtaining it."@en .
+
+cx:producedIn a owl:ObjectProperty ;
+    rdfs:label "produced in"@en , "produsert i"@nb ;
+    rdfs:domain cx:Explanation ; rdfs:range cx:ExplanationGeneration ;
+    skos:definition "Relates an explanation to the process that brought it into existence."@en .
+
+cx:appliesMethod a owl:ObjectProperty ;
+    rdfs:label "applies method"@en , "anvender metode"@nb ;
+    rdfs:domain cx:ExplanationGeneration ; rdfs:range cx:ExplanationMethod ;
+    skos:definition "Relates an explanation generation to the method it follows."@en .
+
+cx:suitableForModelType a owl:ObjectProperty ;
+    rdfs:label "suitable for model type"@en , "egnet for modelltype"@nb ;
+    rdfs:domain cx:ExplanationMethod ; rdfs:range cx:ModelType ;
+    skos:definition "Relates an explanation method to a model type it can be applied to without violating its own preconditions."@en .
+
+cx:hasModelType a owl:ObjectProperty ;
+    rdfs:label "has model type"@en , "har modelltype"@nb ;
+    rdfs:domain cx:ScoringComponent ; rdfs:range cx:ModelType ;
+    skos:definition "Relates a scoring component to the model type it belongs to."@en .
+
+cx:decidedBy a owl:ObjectProperty ;
+    rdfs:label "decided by"@en , "avgjort av"@nb ;
+    rdfs:domain cx:CreditDecision ; rdfs:range cx:ScoringComponent ;
+    skos:definition "Relates a credit decision to the scoring component that reached it."@en .
+
+cx:concernsApplicant a owl:ObjectProperty ;
+    rdfs:label "concerns applicant"@en , "gjelder søker"@nb ;
+    rdfs:domain cx:CreditDecision ; rdfs:range cx:LoanApplicant ;
+    skos:definition "Relates a credit decision to the applicant whose application it was taken on."@en .
+
+cx:hasAssessment a owl:ObjectProperty ;
+    rdfs:label "has assessment"@en , "har vurdering"@nb ;
+    rdfs:domain cx:Explanation ; rdfs:range cx:AssessmentRecord ;
+    skos:definition "Relates an explanation to a record of having checked it."@en .
+
+cx:documentedBy a owl:ObjectProperty ;
+    rdfs:label "documented by"@en , "dokumentert ved"@nb ;
+    rdfs:domain cx:ExplanationAssessment ; rdfs:range cx:AssessmentRecord ;
+    skos:definition "Relates an assessment process to the record that reports its outcome."@en .
+
+cx:assessedBy a owl:ObjectProperty ;
+    rdfs:label "assessed by"@en , "vurdert av"@nb ;
+    rdfs:domain cx:AssessmentRecord ; rdfs:range cx:Agent ;
+    skos:definition "Relates an assessment record to the agent who carried out the check it reports."@en .
+
+cx:escalatedTo a owl:ObjectProperty ;
+    rdfs:label "escalated to"@en , "eskalert til"@nb ;
+    rdfs:domain cx:AssessmentRecord ; rdfs:range cx:Agent ;
+    skos:definition "Relates an assessment record that found the explanation wanting to the agent the case was passed on to."@en .
+
+cx:intendedFor a owl:ObjectProperty ;
+    rdfs:label "intended for"@en , "beregnet på"@nb ;
+    rdfs:domain cx:Explanation ; rdfs:range cx:Agent ;
+    skos:definition "Relates an explanation to the agent it was framed to address."@en .
+
+cx:storedIn a owl:ObjectProperty ;
+    rdfs:label "stored in"@en , "lagret i"@nb ;
+    rdfs:domain cx:Explanation ; rdfs:range cx:ExplanationStore ;
+    skos:definition "Relates an explanation to the component that holds it after the decision was taken."@en .
+
+cx:performedBy a owl:ObjectProperty ;
+    rdfs:label "performed by"@en , "utført av"@nb ;
+    rdfs:domain cx:ExplanationProcess ; rdfs:range cx:Agent ;
+    skos:definition "Relates an explanation process to an agent who carries it out."@en .
+
+cx:operatedBy a owl:ObjectProperty ;
+    rdfs:label "operated by"@en , "driftet av"@nb ;
+    rdfs:domain cx:SoftwareComponent ; rdfs:range cx:OrganisationalAgent ;
+    skos:definition "Relates a software component to the organisation that runs it and answers for it."@en .
+
+
+###############################################################################
+#  Datatype properties
+###############################################################################
+
+cx:contributionWeight a owl:DatatypeProperty ;
+    rdfs:label "contribution weight"@en , "bidragsvekt"@nb ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cx:PositiveContribution cx:NegativeContribution ) ] ;
+    rdfs:range xs:decimal ;
+    skos:definition "How much the factor told, on a scale from zero to one, so that factors can be ranked by how much they bore on the decision."@en .
+
+cx:requiredValue a owl:DatatypeProperty ;
+    rdfs:label "required value"@en , "påkrevd verdi"@nb ;
+    rdfs:domain cx:RequiredChange ; rdfs:range xs:string ;
+    skos:definition "The value the factor would have had to take for a different outcome to have been reached."@en .
+
+cx:counterfactualOutcome a owl:DatatypeProperty ;
+    rdfs:label "counterfactual outcome"@en , "kontrafaktisk utfall"@nb ;
+    rdfs:domain cx:CounterfactualExplanation ; rdfs:range xs:string ;
+    skos:definition "The outcome that the stated changes would have brought about, given by the label of a credit decision subclass: approval, rejection or referral to manual review."@en .
+
+cx:factorName a owl:DatatypeProperty ;
+    rdfs:label "factor name"@en , "faktornavn"@nb ;
+    rdfs:domain cx:ApplicationFactor ; rdfs:range xs:string ;
+    skos:definition "The name under which the factor is presented to the applicant."@en .
+
+cx:methodName a owl:DatatypeProperty ;
+    rdfs:label "method name"@en , "metodenavn"@nb ;
+    rdfs:domain cx:ExplanationMethod ; rdfs:range xs:string ;
+    skos:definition "The name under which the explanation method is known."@en .
+
+cx:modelTypeName a owl:DatatypeProperty ;
+    rdfs:label "model type name"@en , "modelltypenavn"@nb ;
+    rdfs:domain cx:ModelType ; rdfs:range xs:string ;
+    skos:definition "The name under which the model type is known."@en .
+
+cx:comprehensibilityScore a owl:DatatypeProperty ;
+    rdfs:label "comprehensibility score"@en , "forståelighetsverdi"@nb ;
+    rdfs:domain cx:ComprehensibilityAssessment ; rdfs:range xs:decimal ;
+    skos:definition "The share of intended addressees who restated the content of the explanation correctly, on a scale from zero to one."@en .
+
+cx:fidelityScore a owl:DatatypeProperty ;
+    rdfs:label "fidelity score"@en , "troskapsverdi"@nb ;
+    rdfs:domain cx:FidelityAssessment ; rdfs:range xs:decimal ;
+    skos:definition "The measured agreement between the explanation and the scoring component, on a scale from zero to one."@en .
+
+cx:approvedForPresentation a owl:DatatypeProperty ;
+    rdfs:label "approved for presentation"@en , "godkjent for framlegging"@nb ;
+    rdfs:domain cx:AssessmentRecord ; rdfs:range xs:boolean ;
+    skos:definition "Whether the check reported here came out in favour of putting the explanation before the applicant."@en .
+
+cx:flaggedForEscalation a owl:DatatypeProperty ;
+    rdfs:label "flagged for escalation"@en , "merket for eskalering"@nb ;
+    rdfs:domain cx:AssessmentRecord ; rdfs:range xs:boolean ;
+    skos:definition "Whether the check reported here found the explanation bad enough that the decision should be passed to a data scientist."@en .
+
+cx:generatedAt a owl:DatatypeProperty ;
+    rdfs:label "generated at"@en , "generert klokka"@nb ;
+    rdfs:domain cx:Explanation ; rdfs:range xs:dateTime ;
+    skos:definition "The point in time at which the explanation was issued."@en .
+
+cx:decidedAt a owl:DatatypeProperty ;
+    rdfs:label "decided at"@en , "avgjort klokka"@nb ;
+    rdfs:domain cx:CreditDecision ; rdfs:range xs:dateTime ;
+    skos:definition "The point in time at which the credit decision was reached."@en .
+
+
+###############################################################################
+#  Disjointness
+#
+#  Declared only where we are prepared to defend it. Two omissions are
+#  deliberate and are discussed in the B.2 document: the three kinds of
+#  explanation are not declared disjoint, because one delivered explanation may
+#  well carry both attributions and counterfactuals; and the three kinds of
+#  human agent are not declared disjoint, because one person may be both
+#  customer adviser and loan applicant.
+###############################################################################
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( cx:Approval cx:Rejection cx:ReferralToManualReview ) .
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( cx:PositiveContribution cx:NegativeContribution cx:RequiredChange ) .
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( cx:FinancialPositionFactor cx:CreditHistoryFactor cx:LoanTermsFactor ) .
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( cx:InformationObject cx:Agent cx:SoftwareComponent cx:ExplanationProcess ) .
+
+cx:HumanAgent                  owl:disjointWith cx:OrganisationalAgent .
+cx:IntrinsicExplanationMethod  owl:disjointWith cx:PostHocExplanationMethod .
+cx:TransparentModelType        owl:disjointWith cx:OpaqueModelType .
+cx:ComprehensibilityAssessment owl:disjointWith cx:FidelityAssessment .
+cx:ScoringComponent            owl:disjointWith cx:ExplanationComponent .
+cx:CreditScoringModel          owl:disjointWith cx:RuleEngine .
+cx:ExplanationGenerator        owl:disjointWith cx:ExplanationStore .
+cx:ExplanationGeneration       owl:disjointWith cx:ExplanationAssessment .
+cx:AttributionComputation      owl:disjointWith cx:CounterfactualSearch .
+cx:AutomaticAssessment         owl:disjointWith cx:AdviserAssessment .
+
+
+###############################################################################
+#  Illustrative ABox
+#
+#  Not required by B.3. Included so the six competency questions from B.1 can be
+#  tried against a populated graph, and so unintended entailments show up when
+#  HermiT is run in protege.
+###############################################################################
+
+cx:gradientBoosting a cx:OpaqueModelType ; cx:modelTypeName "gradient boosted trees" .
+cx:logisticRegression a cx:TransparentModelType ; cx:modelTypeName "logistic regression" .
+
+cx:scoringModel-v4 a cx:CreditScoringModel ;
+    cx:hasModelType cx:gradientBoosting ;
+    cx:operatedBy cx:nordbank .
+
+cx:shapMethod a cx:PostHocExplanationMethod ;
+    cx:methodName "additive feature attribution" ;
+    cx:suitableForModelType cx:gradientBoosting , cx:logisticRegression .
+
+cx:nearestCounterfactual a cx:PostHocExplanationMethod ;
+    cx:methodName "nearest counterfactual search" ;
+    cx:suitableForModelType cx:gradientBoosting .
+
+cx:coefficientReading a cx:IntrinsicExplanationMethod ;
+    cx:methodName "coefficient reading" ;
+    cx:suitableForModelType cx:logisticRegression .
+
+cx:factor-debtRatio    a cx:FinancialPositionFactor ; cx:factorName "debt to income ratio" .
+cx:factor-arrears      a cx:CreditHistoryFactor ; cx:factorName "payment arrears last 24 months" .
+cx:factor-loanAmount   a cx:LoanTermsFactor ; cx:factorName "amount applied for" .
+
+cx:decision-8817 a cx:Rejection ;
+    cx:decidedBy cx:scoringModel-v4 ;
+    cx:concernsApplicant cx:applicant-kari ;
+    cx:decidedAt "2026-09-21T09:12:00"^^xs:dateTime .
+
+cx:generation-8817a a cx:AttributionComputation ;
+    cx:appliesMethod cx:shapMethod ;
+    cx:performedBy cx:dataScientist-ola .
+
+cx:explanation-8817a a cx:FactorAttributionExplanation ;
+    cx:explains cx:decision-8817 ;
+    cx:producedByMethod cx:shapMethod ;
+    cx:producedIn cx:generation-8817a ;
+    cx:hasFactorStatement cx:stmt-8817-1 , cx:stmt-8817-2 , cx:stmt-8817-3 ;
+    cx:intendedFor cx:applicant-kari ;
+    cx:storedIn cx:graphStore ;
+    cx:generatedAt "2026-09-21T09:12:30"^^xs:dateTime ;
+    cx:hasAssessment cx:assessmentRecord-8817a .
+
+cx:stmt-8817-1 a cx:NegativeContribution ;
+    cx:concernsFactor cx:factor-arrears ; cx:contributionWeight "0.54"^^xs:decimal .
+cx:stmt-8817-2 a cx:NegativeContribution ;
+    cx:concernsFactor cx:factor-debtRatio ; cx:contributionWeight "0.31"^^xs:decimal .
+cx:stmt-8817-3 a cx:PositiveContribution ;
+    cx:concernsFactor cx:factor-loanAmount ; cx:contributionWeight "0.08"^^xs:decimal .
+
+cx:explanation-8817b a cx:CounterfactualExplanation ;
+    cx:explains cx:decision-8817 ;
+    cx:producedByMethod cx:nearestCounterfactual ;
+    cx:hasFactorStatement cx:stmt-8817-4 ;
+    cx:counterfactualOutcome "approval" ;
+    cx:intendedFor cx:applicant-kari ;
+    cx:generatedAt "2026-09-21T09:13:00"^^xs:dateTime ;
+    cx:hasAssessment cx:assessmentRecord-8817b .
+
+cx:stmt-8817-4 a cx:RequiredChange ;
+    cx:concernsFactor cx:factor-debtRatio ;
+    cx:requiredValue "at most 0.35" .
+
+cx:assessment-8817a a cx:AdviserAssessment ;
+    cx:documentedBy cx:assessmentRecord-8817a ;
+    cx:performedBy cx:adviser-siri .
+
+cx:assessmentRecord-8817a a cx:ComprehensibilityAssessment ;
+    cx:comprehensibilityScore "0.81"^^xs:decimal ;
+    cx:approvedForPresentation "true"^^xs:boolean ;
+    cx:flaggedForEscalation "false"^^xs:boolean ;
+    cx:assessedBy cx:adviser-siri .
+
+cx:assessmentRecord-8817b a cx:ComprehensibilityAssessment ;
+    cx:comprehensibilityScore "0.34"^^xs:decimal ;
+    cx:approvedForPresentation "false"^^xs:boolean ;
+    cx:flaggedForEscalation "true"^^xs:boolean ;
+    cx:assessedBy cx:adviser-siri ;
+    cx:escalatedTo cx:dataScientist-ola .
+
+cx:applicant-kari    a cx:LoanApplicant ; rdfs:label "Kari"@nb .
+cx:adviser-siri      a cx:CustomerAdviser ; rdfs:label "Siri"@nb .
+cx:dataScientist-ola a cx:DataScientist ; rdfs:label "Ola"@nb .
+cx:nordbank          a cx:LendingInstitution ; rdfs:label "the lending institution"@en .
+cx:graphStore        a cx:ExplanationStore ; cx:operatedBy cx:nordbank .
+
+# A second decision, explained but never assessed, so that CQ6 has a case where
+# the absence of a check is what matters.
+cx:decision-8904 a cx:Rejection ;
+    cx:decidedBy cx:scoringModel-v4 ;
+    cx:concernsApplicant cx:applicant-per ;
+    cx:decidedAt "2026-09-22T14:40:00"^^xs:dateTime .
+cx:applicant-per a cx:LoanApplicant ; rdfs:label "Per"@nb .
+cx:explanation-8904a a cx:FactorAttributionExplanation ;
+    cx:explains cx:decision-8904 ;
+    cx:producedByMethod cx:shapMethod ;
+    cx:hasFactorStatement cx:stmt-8904-1 ;
+    cx:generatedAt "2026-09-22T14:40:20"^^xs:dateTime .
+cx:stmt-8904-1 a cx:NegativeContribution ;
+    cx:concernsFactor cx:factor-debtRatio ; cx:contributionWeight "0.62"^^xs:decimal .

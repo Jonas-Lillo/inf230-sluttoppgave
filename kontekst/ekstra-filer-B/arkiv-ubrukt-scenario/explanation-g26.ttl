@@ -1,0 +1,667 @@
+# INF230 worksheet B.3 - domain ontology
+# Domain of knowledge: explainability and explanations
+# Group 26, autumn 2026
+#
+# External namespaces: RDF, RDFS, XML Schema, OWL, SKOS only, as required by B.3.
+# Taxonomy: five root classes, exactly three levels, tree structured, no diamonds.
+
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix xs:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix xpl:   <https://w3id.org/inf230/2026/g26/explanation#> .
+
+<https://w3id.org/inf230/2026/g26/explanation>
+    a owl:Ontology ;
+    rdfs:label "Explanation and explainability ontology"@en ,
+               "Ontologi for forklaring og forklarbarhet"@nb ;
+    rdfs:comment """A small domain ontology covering explanations of the output and
+the behaviour of predictive models used in engineering and scientific decision
+support. Scope is fixed by the six competency questions in worksheet B.1."""@en ;
+    owl:versionInfo "0.1.0, INF230 worksheet B, group 26" .
+
+
+###############################################################################
+#  Root 1: information objects
+###############################################################################
+
+xpl:InformationObject
+    a owl:Class ;
+    rdfs:label "information object"@en , "informasjonsobjekt"@nb ;
+    rdfs:comment "Content that is about something, that can be recorded, copied and communicated without ceasing to be the same content. DOLCE: non-agentive social object."@en .
+
+### Level 2 -----------------------------------------------------------------
+
+xpl:Explanation
+    a owl:Class ;
+    rdfs:subClassOf xpl:InformationObject ;
+    rdfs:label "explanation"@en , "forklaring"@nb ;
+    skos:definition "An information object that makes the output or the behaviour of a predictive model intelligible to an addressee by relating it to features, cases or rules the addressee can grasp."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+                      owl:onProperty xpl:explains ;
+                      owl:someValuesFrom [ a owl:Class ;
+                                           owl:unionOf ( xpl:Explanandum xpl:PredictiveModel ) ] ] .
+
+xpl:Explanandum
+    a owl:Class ;
+    rdfs:subClassOf xpl:InformationObject ;
+    rdfs:label "explanandum"@en , "explanandum"@nb ;
+    skos:definition "An information object that is put forward as standing in need of explanation."@en .
+
+xpl:FeatureSpecification
+    a owl:Class ;
+    rdfs:subClassOf xpl:InformationObject ;
+    rdfs:label "feature specification"@en , "egenskapsspesifikasjon"@nb ;
+    skos:definition "An information object that fixes one input variable of a predictive model by name, unit and value space."@en .
+
+xpl:ExplanationMethodSpecification
+    a owl:Class ;
+    rdfs:subClassOf xpl:InformationObject ;
+    rdfs:label "explanation method specification"@en , "spesifikasjon av forklaringsmetode"@nb ;
+    skos:definition "An information object that prescribes a repeatable procedure for obtaining explanations of a class of predictive models."@en .
+
+xpl:AssessmentReport
+    a owl:Class ;
+    rdfs:subClassOf xpl:InformationObject ;
+    rdfs:label "assessment report"@en , "vurderingsrapport"@nb ;
+    skos:definition "An information object that records the outcome of assessing one or more qualities of a given explanation."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+                      owl:onProperty xpl:assessesQuality ;
+                      owl:someValuesFrom xpl:ExplanationQuality ] .
+
+### Level 3 -----------------------------------------------------------------
+
+xpl:LocalExplanation
+    a owl:Class ;
+    rdfs:subClassOf xpl:Explanation ;
+    rdfs:label "local explanation"@en , "lokal forklaring"@nb ;
+    skos:definition "An explanation whose explanandum is a single model output for one specific input case."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+                      owl:onProperty xpl:explains ;
+                      owl:someValuesFrom xpl:ModelOutput ] .
+
+xpl:CohortExplanation
+    a owl:Class ;
+    rdfs:subClassOf xpl:Explanation ;
+    rdfs:label "cohort explanation"@en , "kohortforklaring"@nb ;
+    skos:definition "An explanation whose explanandum is the set of model outputs over a delimited subset of the input domain, rather than one case or the whole domain."@en .
+
+xpl:GlobalExplanation
+    a owl:Class ;
+    rdfs:subClassOf xpl:Explanation ;
+    rdfs:label "global explanation"@en , "global forklaring"@nb ;
+    skos:definition "An explanation whose explanandum is the behaviour of a predictive model across its entire admissible input domain."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+                      owl:onProperty xpl:explains ;
+                      owl:someValuesFrom xpl:PredictiveModel ] .
+
+xpl:ModelOutput
+    a owl:Class ;
+    rdfs:subClassOf xpl:Explanandum ;
+    rdfs:label "model output"@en , "modellutdata"@nb ;
+    skos:definition "An explanandum that consists of the value a predictive model returned for one recorded input case."@en .
+
+xpl:SystemDecision
+    a owl:Class ;
+    rdfs:subClassOf xpl:Explanandum ;
+    rdfs:label "system decision"@en , "systembeslutning"@nb ;
+    skos:definition "An explanandum that consists of a course of action selected in a deployed system on the basis of one or more model outputs."@en .
+
+xpl:NumericFeature
+    a owl:Class ;
+    rdfs:subClassOf xpl:FeatureSpecification ;
+    rdfs:label "numeric feature"@en , "numerisk egenskap"@nb ;
+    skos:definition "A feature specification whose value space is an interval of the real or integer numbers, so that differences between values are meaningful."@en .
+
+xpl:CategoricalFeature
+    a owl:Class ;
+    rdfs:subClassOf xpl:FeatureSpecification ;
+    rdfs:label "categorical feature"@en , "kategorisk egenskap"@nb ;
+    skos:definition "A feature specification whose value space is a finite unordered set of labels, so that only equality between values is meaningful."@en .
+
+xpl:IntrinsicExplanationMethod
+    a owl:Class ;
+    rdfs:subClassOf xpl:ExplanationMethodSpecification ;
+    rdfs:label "intrinsic explanation method"@en , "iboende forklaringsmetode"@nb ;
+    skos:definition "An explanation method specification that obtains the explanation by reading off the structure of a model that was constrained to be human readable while it was being fitted."@en .
+
+xpl:PostHocExplanationMethod
+    a owl:Class ;
+    rdfs:subClassOf xpl:ExplanationMethodSpecification ;
+    rdfs:label "post hoc explanation method"@en , "etterfolgende forklaringsmetode"@nb ;
+    skos:definition "An explanation method specification that derives the explanation from an already fitted model by probing it from the outside, without altering the model."@en .
+
+xpl:FidelityReport
+    a owl:Class ;
+    rdfs:subClassOf xpl:AssessmentReport ;
+    rdfs:label "fidelity report"@en , "troskapsrapport"@nb ;
+    skos:definition "An assessment report that records how closely an explanation reproduces the behaviour of the model it explains."@en .
+
+xpl:ComprehensibilityReport
+    a owl:Class ;
+    rdfs:subClassOf xpl:AssessmentReport ;
+    rdfs:label "comprehensibility report"@en , "forstaelighetsrapport"@nb ;
+    skos:definition "An assessment report that records the extent to which members of a stated group of addressees restate the content of an explanation correctly."@en .
+
+
+###############################################################################
+#  Root 2: agents
+###############################################################################
+
+xpl:Agent
+    a owl:Class ;
+    rdfs:label "agent"@en , "aktor"@nb ;
+    rdfs:comment "An entity that can act deliberately, be addressed, and be held answerable. DOLCE: agentive physical object or agentive social object."@en .
+
+### Level 2 -----------------------------------------------------------------
+
+xpl:HumanAgent
+    a owl:Class ;
+    rdfs:subClassOf xpl:Agent ;
+    rdfs:label "human agent"@en , "menneskelig aktor"@nb ;
+    skos:definition "An agent that is an individual human being."@en .
+
+xpl:OrganisationalAgent
+    a owl:Class ;
+    rdfs:subClassOf xpl:Agent ;
+    rdfs:label "organisational agent"@en , "organisasjonsaktor"@nb ;
+    skos:definition "An agent that is a collective constituted by rules, acting through human agents who occupy positions in it."@en .
+
+### Level 3 -----------------------------------------------------------------
+
+xpl:ModelDeveloper
+    a owl:Class ;
+    rdfs:subClassOf xpl:HumanAgent ;
+    rdfs:label "model developer"@en , "modellutvikler"@nb ;
+    skos:definition "A human agent who selects, fits and maintains predictive models and chooses the explanation methods applied to them."@en .
+
+xpl:DomainExpert
+    a owl:Class ;
+    rdfs:subClassOf xpl:HumanAgent ;
+    rdfs:label "domain expert"@en , "fagekspert"@nb ;
+    skos:definition "A human agent who possesses substantive knowledge of the subject matter a model is about, without necessarily knowing how the model works."@en .
+
+xpl:Auditor
+    a owl:Class ;
+    rdfs:subClassOf xpl:HumanAgent ;
+    rdfs:label "auditor"@en , "revisor"@nb ;
+    skos:definition "A human agent who checks, on behalf of a body other than the model provider, whether recorded explanations satisfy a stated norm."@en .
+
+xpl:RegulatoryAuthority
+    a owl:Class ;
+    rdfs:subClassOf xpl:OrganisationalAgent ;
+    rdfs:label "regulatory authority"@en , "tilsynsmyndighet"@nb ;
+    skos:definition "An organisational agent empowered to issue and enforce norms that explanations in a given field of application must satisfy."@en .
+
+xpl:ModelProvider
+    a owl:Class ;
+    rdfs:subClassOf xpl:OrganisationalAgent ;
+    rdfs:label "model provider"@en , "modelltilbyder"@nb ;
+    skos:definition "An organisational agent that places a predictive model on the market or into service and answers for the explanations issued with it."@en .
+
+
+###############################################################################
+#  Root 3: computational artefacts
+###############################################################################
+
+xpl:ComputationalArtefact
+    a owl:Class ;
+    rdfs:label "computational artefact"@en , "beregningsartefakt"@nb ;
+    rdfs:comment "An artefact made in order to be executed or processed by a computer. Deliberately not declared disjoint from information object: a fitted model can be regarded under either aspect."@en .
+
+### Level 2 -----------------------------------------------------------------
+
+xpl:PredictiveModel
+    a owl:Class ;
+    rdfs:subClassOf xpl:ComputationalArtefact ;
+    rdfs:label "predictive model"@en , "prediktiv modell"@nb ;
+    skos:definition "A computational artefact that maps input cases to values of a target quantity, fitted so as to hold for cases it was not fitted on."@en .
+
+xpl:Dataset
+    a owl:Class ;
+    rdfs:subClassOf xpl:ComputationalArtefact ;
+    rdfs:label "dataset"@en , "datasett"@nb ;
+    skos:definition "A computational artefact consisting of a finite collection of cases recorded under one common feature specification."@en .
+
+### Level 3 -----------------------------------------------------------------
+
+xpl:TransparentModel
+    a owl:Class ;
+    rdfs:subClassOf xpl:PredictiveModel ;
+    rdfs:label "transparent model"@en , "gjennomsiktig modell"@nb ;
+    skos:definition "A predictive model whose input to output mapping can be surveyed by a competent human in the very form in which it was fitted."@en .
+
+xpl:OpaqueModel
+    a owl:Class ;
+    rdfs:subClassOf xpl:PredictiveModel ;
+    rdfs:label "opaque model"@en , "ugjennomsiktig modell"@nb ;
+    skos:definition "A predictive model whose input to output mapping cannot be surveyed by a competent human in the form in which it was fitted, so that explanation requires a further procedure."@en .
+
+xpl:TrainingDataset
+    a owl:Class ;
+    rdfs:subClassOf xpl:Dataset ;
+    rdfs:label "training dataset"@en , "treningsdatasett"@nb ;
+    skos:definition "A dataset the cases of which were used to fit the parameters of a predictive model."@en .
+
+xpl:ReferenceDataset
+    a owl:Class ;
+    rdfs:subClassOf xpl:Dataset ;
+    rdfs:label "reference dataset"@en , "referansedatasett"@nb ;
+    skos:definition "A dataset held apart from fitting and used as the background against which an explanation states what is salient about a case."@en .
+
+
+###############################################################################
+#  Root 4: explanation processes
+###############################################################################
+
+xpl:ExplanationProcess
+    a owl:Class ;
+    rdfs:label "explanation process"@en , "forklaringsprosess"@nb ;
+    rdfs:comment "Something that happens, unfolds in time, and has explanations among its participants or products. DOLCE: perdurant, specifically accomplishment."@en .
+
+### Level 2 -----------------------------------------------------------------
+
+xpl:ExplanationGeneration
+    a owl:Class ;
+    rdfs:subClassOf xpl:ExplanationProcess ;
+    rdfs:label "explanation generation"@en , "forklaringsgenerering"@nb ;
+    skos:definition "An explanation process that applies an explanation method specification to a predictive model and terminates in a new explanation."@en .
+
+xpl:ExplanationAssessment
+    a owl:Class ;
+    rdfs:subClassOf xpl:ExplanationProcess ;
+    rdfs:label "explanation assessment"@en , "forklaringsvurdering"@nb ;
+    skos:definition "An explanation process that examines an existing explanation against stated criteria and terminates in an assessment report."@en .
+
+### Level 3 -----------------------------------------------------------------
+
+xpl:AttributionComputation
+    a owl:Class ;
+    rdfs:subClassOf xpl:ExplanationGeneration ;
+    rdfs:label "attribution computation"@en , "attribusjonsberegning"@nb ;
+    skos:definition "An explanation generation that distributes the deviation of a model output from a reference level over the individual input features."@en .
+
+xpl:SurrogateFitting
+    a owl:Class ;
+    rdfs:subClassOf xpl:ExplanationGeneration ;
+    rdfs:label "surrogate fitting"@en , "surrogattilpasning"@nb ;
+    skos:definition "An explanation generation that fits a transparent model to the input and output pairs of an opaque model and offers that model as the explanation."@en .
+
+xpl:FunctionalAssessment
+    a owl:Class ;
+    rdfs:subClassOf xpl:ExplanationAssessment ;
+    rdfs:label "functional assessment"@en , "funksjonell vurdering"@nb ;
+    skos:definition "An explanation assessment carried out by computation on the model and the explanation alone, without consulting any addressee."@en .
+
+xpl:HumanSubjectAssessment
+    a owl:Class ;
+    rdfs:subClassOf xpl:ExplanationAssessment ;
+    rdfs:label "human subject assessment"@en , "vurdering med forsokspersoner"@nb ;
+    skos:definition "An explanation assessment carried out by putting the explanation before human participants and recording what they do or report."@en .
+
+
+###############################################################################
+#  Root 5: explanation qualities
+###############################################################################
+
+xpl:ExplanationQuality
+    a owl:Class ;
+    rdfs:label "explanation quality"@en , "forklaringskvalitet"@nb ;
+    rdfs:comment "A respect in which explanations can be better or worse, inhering in an explanation and admitting of degrees. DOLCE: quality."@en .
+
+### Level 2 -----------------------------------------------------------------
+
+xpl:EpistemicQuality
+    a owl:Class ;
+    rdfs:subClassOf xpl:ExplanationQuality ;
+    rdfs:label "epistemic quality"@en , "epistemisk kvalitet"@nb ;
+    skos:definition "An explanation quality that concerns the relation between the explanation and the model, and can be settled without reference to any addressee."@en .
+
+xpl:PragmaticQuality
+    a owl:Class ;
+    rdfs:subClassOf xpl:ExplanationQuality ;
+    rdfs:label "pragmatic quality"@en , "pragmatisk kvalitet"@nb ;
+    skos:definition "An explanation quality that concerns the relation between the explanation and its addressees, and cannot be settled without reference to them."@en .
+
+### Level 3 -----------------------------------------------------------------
+
+xpl:Fidelity
+    a owl:Class ;
+    rdfs:subClassOf xpl:EpistemicQuality ;
+    rdfs:label "fidelity"@en , "troskap"@nb ;
+    skos:definition "An epistemic quality consisting in the degree to which the explanation agrees with the model it explains over the cases it covers."@en .
+
+xpl:Completeness
+    a owl:Class ;
+    rdfs:subClassOf xpl:EpistemicQuality ;
+    rdfs:label "completeness"@en , "fullstendighet"@nb ;
+    skos:definition "An epistemic quality consisting in the share of the model behaviour relevant to the explanandum that the explanation accounts for."@en .
+
+xpl:Comprehensibility
+    a owl:Class ;
+    rdfs:subClassOf xpl:PragmaticQuality ;
+    rdfs:label "comprehensibility"@en , "forstaelighet"@nb ;
+    skos:definition "A pragmatic quality consisting in the degree to which a stated group of addressees grasps the content of the explanation correctly."@en .
+
+xpl:Actionability
+    a owl:Class ;
+    rdfs:subClassOf xpl:PragmaticQuality ;
+    rdfs:label "actionability"@en , "handlingsrettethet"@nb ;
+    skos:definition "A pragmatic quality consisting in the degree to which the explanation puts its addressees in a position to decide what to do next."@en .
+
+
+###############################################################################
+#  Object properties
+###############################################################################
+
+xpl:explains
+    a owl:ObjectProperty ;
+    rdfs:label "explains"@en , "forklarer"@nb ;
+    rdfs:domain xpl:Explanation ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( xpl:Explanandum xpl:PredictiveModel ) ] ;
+    skos:definition "Relates an explanation to what it is an explanation of."@en .
+
+xpl:hasExplanation
+    a owl:ObjectProperty ;
+    rdfs:label "has explanation"@en , "har forklaring"@nb ;
+    owl:inverseOf xpl:explains ;
+    skos:definition "Relates an explanandum or a predictive model to an explanation of it."@en .
+
+xpl:producedByMethod
+    a owl:ObjectProperty ;
+    rdfs:label "produced by method"@en , "produsert med metode"@nb ;
+    rdfs:domain xpl:Explanation ;
+    rdfs:range xpl:ExplanationMethodSpecification ;
+    skos:definition "Relates an explanation to the method specification that was followed in obtaining it."@en .
+
+xpl:applicableTo
+    a owl:ObjectProperty ;
+    rdfs:label "applicable to"@en , "anvendbar pa"@nb ;
+    rdfs:domain xpl:ExplanationMethodSpecification ;
+    rdfs:range xpl:PredictiveModel ;
+    skos:definition "Relates a method specification to a predictive model it can be applied to without violating its own preconditions."@en .
+
+xpl:identifiesSalientFeature
+    a owl:ObjectProperty ;
+    rdfs:label "identifies salient feature"@en , "peker ut viktig egenskap"@nb ;
+    rdfs:domain xpl:Explanation ;
+    rdfs:range xpl:FeatureSpecification ;
+    skos:definition "Relates an explanation to an input feature it puts forward as bearing on the explanandum."@en .
+
+xpl:intendedFor
+    a owl:ObjectProperty ;
+    rdfs:label "intended for"@en , "beregnet pa"@nb ;
+    rdfs:domain xpl:Explanation ;
+    rdfs:range xpl:Agent ;
+    skos:definition "Relates an explanation to the agent or kind of agent it was framed to address."@en .
+
+xpl:accountableAgent
+    a owl:ObjectProperty ;
+    rdfs:label "accountable agent"@en , "ansvarlig aktor"@nb ;
+    rdfs:domain xpl:Explanation ;
+    rdfs:range xpl:Agent ;
+    skos:definition "Relates an explanation to the agent who answers for it having been issued."@en .
+
+xpl:producedIn
+    a owl:ObjectProperty ;
+    rdfs:label "produced in"@en , "produsert i"@nb ;
+    rdfs:domain xpl:Explanation ;
+    rdfs:range xpl:ExplanationGeneration ;
+    skos:definition "Relates an explanation to the process that brought it into existence."@en .
+
+xpl:appliesMethod
+    a owl:ObjectProperty ;
+    rdfs:label "applies method"@en , "anvender metode"@nb ;
+    rdfs:domain xpl:ExplanationGeneration ;
+    rdfs:range xpl:ExplanationMethodSpecification ;
+    skos:definition "Relates an explanation generation to the method specification it follows."@en .
+
+xpl:performedBy
+    a owl:ObjectProperty ;
+    rdfs:label "performed by"@en , "utfort av"@nb ;
+    rdfs:domain xpl:ExplanationProcess ;
+    rdfs:range xpl:Agent ;
+    skos:definition "Relates an explanation process to an agent who carries it out."@en .
+
+xpl:usesReferenceData
+    a owl:ObjectProperty ;
+    rdfs:label "uses reference data"@en , "bruker referansedata"@nb ;
+    rdfs:domain xpl:ExplanationGeneration ;
+    rdfs:range xpl:ReferenceDataset ;
+    skos:definition "Relates an explanation generation to the dataset it takes as its background of comparison."@en .
+
+xpl:trainedOn
+    a owl:ObjectProperty ;
+    rdfs:label "trained on"@en , "trent pa"@nb ;
+    rdfs:domain xpl:PredictiveModel ;
+    rdfs:range xpl:TrainingDataset ;
+    skos:definition "Relates a predictive model to the dataset its parameters were fitted on."@en .
+
+xpl:hasAssessmentReport
+    a owl:ObjectProperty ;
+    rdfs:label "has assessment report"@en , "har vurderingsrapport"@nb ;
+    rdfs:domain xpl:Explanation ;
+    rdfs:range xpl:AssessmentReport ;
+    skos:definition "Relates an explanation to a report recording an assessment of it."@en .
+
+xpl:assessesQuality
+    a owl:ObjectProperty ;
+    rdfs:label "assesses quality"@en , "vurderer kvalitet"@nb ;
+    rdfs:domain xpl:AssessmentReport ;
+    rdfs:range xpl:ExplanationQuality ;
+    skos:definition "Relates an assessment report to the quality it pronounces on."@en .
+
+xpl:documentedBy
+    a owl:ObjectProperty ;
+    rdfs:label "documented by"@en , "dokumentert ved"@nb ;
+    rdfs:domain xpl:ExplanationAssessment ;
+    rdfs:range xpl:AssessmentReport ;
+    skos:definition "Relates an assessment process to the report that records its outcome."@en .
+
+xpl:outputOf
+    a owl:ObjectProperty ;
+    rdfs:label "output of"@en , "utdata fra"@nb ;
+    rdfs:domain xpl:ModelOutput ;
+    rdfs:range xpl:PredictiveModel ;
+    skos:definition "Relates a model output to the predictive model that returned it."@en .
+
+xpl:informedBy
+    a owl:ObjectProperty ;
+    rdfs:label "informed by"@en , "informert av"@nb ;
+    rdfs:domain xpl:SystemDecision ;
+    rdfs:range xpl:ModelOutput ;
+    skos:definition "Relates a system decision to a model output that was taken into account in reaching it."@en .
+
+xpl:describesFeatureOf
+    a owl:ObjectProperty ;
+    rdfs:label "describes feature of"@en , "beskriver egenskap ved"@nb ;
+    rdfs:domain xpl:FeatureSpecification ;
+    rdfs:range xpl:Dataset ;
+    skos:definition "Relates a feature specification to a dataset in which that feature is recorded."@en .
+
+
+###############################################################################
+#  Datatype properties
+###############################################################################
+
+xpl:generatedAt
+    a owl:DatatypeProperty ;
+    rdfs:label "generated at"@en , "generert klokka"@nb ;
+    rdfs:domain xpl:Explanation ;
+    rdfs:range xs:dateTime ;
+    skos:definition "The point in time at which the explanation was issued."@en .
+
+xpl:requiredExpertiseLevel
+    a owl:DatatypeProperty ;
+    rdfs:label "required expertise level"@en , "kravd kompetansenivaa"@nb ;
+    rdfs:domain xpl:Explanation ;
+    rdfs:range xs:string ;
+    skos:definition "The level of prior knowledge an addressee needs in order to follow the explanation, on the scale lay, practitioner, specialist."@en .
+
+xpl:fidelityScore
+    a owl:DatatypeProperty ;
+    rdfs:label "fidelity score"@en , "troskapsverdi"@nb ;
+    rdfs:domain xpl:FidelityReport ;
+    rdfs:range xs:decimal ;
+    skos:definition "The measured agreement between explanation and model, on a scale from zero to one."@en .
+
+xpl:comprehensibilityScore
+    a owl:DatatypeProperty ;
+    rdfs:label "comprehensibility score"@en , "forstaelighetsverdi"@nb ;
+    rdfs:domain xpl:ComprehensibilityReport ;
+    rdfs:range xs:decimal ;
+    skos:definition "The share of participants who restated the content of the explanation correctly, on a scale from zero to one."@en .
+
+xpl:deemedAdequate
+    a owl:DatatypeProperty ;
+    rdfs:label "deemed adequate"@en , "vurdert som tilstrekkelig"@nb ;
+    rdfs:domain xpl:AssessmentReport ;
+    rdfs:range xs:boolean ;
+    skos:definition "Whether the assessment recorded in this report came out in favour of the explanation against the criteria applied."@en .
+
+xpl:modelIdentifier
+    a owl:DatatypeProperty ;
+    rdfs:label "model identifier"@en , "modellidentifikator"@nb ;
+    rdfs:domain xpl:PredictiveModel ;
+    rdfs:range xs:string ;
+    skos:definition "The name and version string under which the model is registered."@en .
+
+xpl:featureName
+    a owl:DatatypeProperty ;
+    rdfs:label "feature name"@en , "egenskapsnavn"@nb ;
+    rdfs:domain xpl:FeatureSpecification ;
+    rdfs:range xs:string ;
+    skos:definition "The name under which the feature appears in the dataset."@en .
+
+xpl:riskClass
+    a owl:DatatypeProperty ;
+    rdfs:label "risk class"@en , "risikoklasse"@nb ;
+    rdfs:domain xpl:SystemDecision ;
+    rdfs:range xs:string ;
+    skos:definition "The class into which the decision falls under the applicable norm on documentation duties, on the scale low, limited, high."@en .
+
+
+###############################################################################
+#  Disjointness
+#
+#  Declared only where we are prepared to defend it. In particular
+#  InformationObject and ComputationalArtefact are left overlapping, since a
+#  fitted model can be treated either as executable artefact or as content.
+###############################################################################
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( xpl:LocalExplanation xpl:CohortExplanation xpl:GlobalExplanation ) .
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( xpl:Agent xpl:InformationObject xpl:ExplanationProcess xpl:ExplanationQuality ) .
+
+xpl:ComputationalArtefact owl:disjointWith xpl:Agent , xpl:ExplanationProcess , xpl:ExplanationQuality .
+xpl:HumanAgent            owl:disjointWith xpl:OrganisationalAgent .
+xpl:TransparentModel      owl:disjointWith xpl:OpaqueModel .
+xpl:IntrinsicExplanationMethod owl:disjointWith xpl:PostHocExplanationMethod .
+xpl:NumericFeature        owl:disjointWith xpl:CategoricalFeature .
+xpl:ModelOutput           owl:disjointWith xpl:SystemDecision .
+xpl:FidelityReport        owl:disjointWith xpl:ComprehensibilityReport .
+xpl:EpistemicQuality      owl:disjointWith xpl:PragmaticQuality .
+xpl:ExplanationGeneration owl:disjointWith xpl:ExplanationAssessment .
+xpl:AttributionComputation owl:disjointWith xpl:SurrogateFitting .
+xpl:FunctionalAssessment  owl:disjointWith xpl:HumanSubjectAssessment .
+
+
+###############################################################################
+#  Illustrative ABox
+#
+#  Not required by B.3. Included so that the six competency questions can be
+#  tried out against a populated graph, and so that unintended entailments
+#  show up when a reasoner is run.
+###############################################################################
+
+xpl:thermoNet-v3
+    a xpl:OpaqueModel ;
+    rdfs:label "ThermoNet v3"@en ;
+    xpl:modelIdentifier "thermonet-3.0.1" ;
+    xpl:trainedOn xpl:trainingSet-2025 .
+
+xpl:trainingSet-2025 a xpl:TrainingDataset ; rdfs:label "fitting set 2025"@en .
+xpl:holdoutSet-2025  a xpl:ReferenceDataset ; rdfs:label "reference set 2025"@en .
+
+xpl:feature-pressure
+    a xpl:NumericFeature ;
+    xpl:featureName "inlet_pressure" ;
+    xpl:describesFeatureOf xpl:trainingSet-2025 .
+
+xpl:feature-catalystType
+    a xpl:CategoricalFeature ;
+    xpl:featureName "catalyst_type" ;
+    xpl:describesFeatureOf xpl:trainingSet-2025 .
+
+xpl:shapMethod
+    a xpl:PostHocExplanationMethod ;
+    rdfs:label "additive feature attribution"@en ;
+    xpl:applicableTo xpl:thermoNet-v3 .
+
+xpl:output-0042
+    a xpl:ModelOutput ;
+    xpl:outputOf xpl:thermoNet-v3 .
+
+xpl:decision-0042
+    a xpl:SystemDecision ;
+    xpl:informedBy xpl:output-0042 ;
+    xpl:riskClass "high" .
+
+xpl:generation-0042
+    a xpl:AttributionComputation ;
+    xpl:appliesMethod xpl:shapMethod ;
+    xpl:usesReferenceData xpl:holdoutSet-2025 ;
+    xpl:performedBy xpl:ada .
+
+xpl:explanation-0042
+    a xpl:LocalExplanation ;
+    xpl:explains xpl:output-0042 ;
+    xpl:producedByMethod xpl:shapMethod ;
+    xpl:producedIn xpl:generation-0042 ;
+    xpl:identifiesSalientFeature xpl:feature-pressure , xpl:feature-catalystType ;
+    xpl:intendedFor xpl:bjorn ;
+    xpl:accountableAgent xpl:ada ;
+    xpl:requiredExpertiseLevel "practitioner" ;
+    xpl:generatedAt "2026-09-18T11:24:00"^^xs:dateTime ;
+    xpl:hasAssessmentReport xpl:fidelityReport-0042 , xpl:comprehensibilityReport-0042 .
+
+xpl:fidelityReport-0042
+    a xpl:FidelityReport ;
+    xpl:assessesQuality xpl:fidelityOf-0042 ;
+    xpl:fidelityScore "0.91"^^xs:decimal ;
+    xpl:deemedAdequate "true"^^xs:boolean .
+
+xpl:comprehensibilityReport-0042
+    a xpl:ComprehensibilityReport ;
+    xpl:assessesQuality xpl:comprehensibilityOf-0042 ;
+    xpl:comprehensibilityScore "0.42"^^xs:decimal ;
+    xpl:deemedAdequate "false"^^xs:boolean .
+
+xpl:fidelityOf-0042 a xpl:Fidelity ; rdfs:label "fidelity of explanation 0042"@en .
+xpl:comprehensibilityOf-0042 a xpl:Comprehensibility ;
+    rdfs:label "comprehensibility of explanation 0042 for process engineers"@en .
+
+xpl:assessment-0042-fidelity
+    a xpl:FunctionalAssessment ;
+    xpl:documentedBy xpl:fidelityReport-0042 ;
+    xpl:performedBy xpl:ada .
+
+xpl:assessment-0042-comprehensibility
+    a xpl:HumanSubjectAssessment ;
+    xpl:documentedBy xpl:comprehensibilityReport-0042 ;
+    xpl:performedBy xpl:carla .
+
+xpl:ada    a xpl:ModelDeveloper ; rdfs:label "Ada"@en .
+xpl:bjorn  a xpl:DomainExpert   ; rdfs:label "Bjorn"@en .
+xpl:carla  a xpl:Auditor        ; rdfs:label "Carla"@en .
+xpl:nmbuLab a xpl:ModelProvider ; rdfs:label "modelling laboratory"@en .
+
+# A decision with no explanation at all, so that CQ6 has something to find.
+xpl:output-0043 a xpl:ModelOutput ; xpl:outputOf xpl:thermoNet-v3 .
+xpl:decision-0043
+    a xpl:SystemDecision ;
+    xpl:informedBy xpl:output-0043 ;
+    xpl:riskClass "high" .

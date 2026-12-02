@@ -1,0 +1,152 @@
+{
+  "@context": {
+    "@vocab": "http://example.org/inf230-oppgaveB#",
+    "data": "http://example.org/inf230-oppgaveB/data/",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "label": "rdfs:label",
+    "bestårAvFaktorutsagn": {
+      "@type": "@id"
+    },
+    "bestårAvSøknadsfaktor": {
+      "@type": "@id"
+    },
+    "erDelAvForklaring": {
+      "@type": "@id"
+    },
+    "forklarer": {
+      "@type": "@id"
+    },
+    "gjelderLånesøker": {
+      "@type": "@id"
+    },
+    "gjelderSøknadsfaktor": {
+      "@type": "@id"
+    },
+    "harModelltype": {
+      "@type": "@id"
+    },
+    "lagetMed": {
+      "@type": "@id"
+    },
+    "passerModelltype": {
+      "@type": "@id"
+    },
+    "sendesTil": {
+      "@type": "@id"
+    },
+    "tattAv": {
+      "@type": "@id"
+    },
+    "vurdererForklaring": {
+      "@type": "@id"
+    },
+    "harBidragsverdi": {
+      "@type": "xsd:decimal"
+    },
+    "harForståelighetstall": {
+      "@type": "xsd:decimal"
+    }
+  },
+  "@graph": [
+    {
+      "@id": "data:Kari",
+      "@type": "Lånesøker",
+      "label": "Kari",
+      "harId": "LS-1001",
+      "harNavn": "Kari Nordmann"
+    },
+    {
+      "@id": "data:Ola",
+      "@type": "Dataforsker",
+      "label": "Ola",
+      "harId": "DF-2001",
+      "harNavn": "Ola Dahl"
+    },
+    {
+      "@id": "data:ScoringsmodellV4",
+      "@type": "Scoringsmodell",
+      "label": "Scoringsmodell v4",
+      "harId": "SM-004",
+      "harVersjon": "4.2.1",
+      "harModelltype": "data:ModelltypeLukket"
+    },
+    {
+      "@id": "data:ModelltypeLukket",
+      "@type": "LukketModell",
+      "label": "Lukket modelltype",
+      "harId": "MT-LUKKET"
+    },
+    {
+      "@id": "data:MetodeAdditiv",
+      "@type": "TesterUtenfra",
+      "label": "Additiv faktorfordeling",
+      "harId": "FM-ADDITIV",
+      "bestårAvSøknadsfaktor": [
+        "data:FaktorBetalingsanmerkninger",
+        "data:FaktorGjeldsgrad"
+      ],
+      "passerModelltype": "data:ModelltypeLukket"
+    },
+    {
+      "@id": "data:FaktorGjeldsgrad",
+      "@type": "Søknadsfaktor",
+      "label": "Gjeldsgrad",
+      "harId": "SF-GJELDSGRAD"
+    },
+    {
+      "@id": "data:FaktorBetalingsanmerkninger",
+      "@type": "Søknadsfaktor",
+      "label": "Betalingsanmerkninger",
+      "harId": "SF-BETANM"
+    },
+    {
+      "@id": "data:Sak8817",
+      "@type": "Avslag",
+      "label": "Sak 8817",
+      "harId": "AV-8817",
+      "tattAutomatisk": true,
+      "gjelderLånesøker": "data:Kari",
+      "tattAv": "data:ScoringsmodellV4"
+    },
+    {
+      "@id": "data:Forklaring8817a",
+      "@type": "Forklaring",
+      "label": "Forklaring 8817a",
+      "harId": "FK-8817a",
+      "bestårAvFaktorutsagn": [
+        "data:UtsagnBetalingsanmerkninger",
+        "data:UtsagnGjeldsgrad"
+      ],
+      "forklarer": "data:Sak8817",
+      "lagetMed": "data:MetodeAdditiv"
+    },
+    {
+      "@id": "data:UtsagnGjeldsgrad",
+      "@type": "TaltFor",
+      "label": "Gjeldsgrad talte for",
+      "harId": "FU-8817a-1",
+      "harBidragsverdi": "0.12",
+      "erDelAvForklaring": "data:Forklaring8817a",
+      "gjelderSøknadsfaktor": "data:FaktorGjeldsgrad"
+    },
+    {
+      "@id": "data:UtsagnBetalingsanmerkninger",
+      "@type": "TaltMot",
+      "label": "Betalingsanmerkninger talte mot",
+      "harId": "FU-8817a-2",
+      "harBidragsverdi": "0.88",
+      "erDelAvForklaring": "data:Forklaring8817a",
+      "gjelderSøknadsfaktor": "data:FaktorBetalingsanmerkninger"
+    },
+    {
+      "@id": "data:Vurdering8817a",
+      "@type": "Vurdering",
+      "label": "Vurdering av forklaring 8817a",
+      "harId": "VU-8817a",
+      "harForståelighetstall": "0.46",
+      "sendesTil": "data:Ola",
+      "vurdererForklaring": "data:Forklaring8817a"
+    }
+  ]
+}

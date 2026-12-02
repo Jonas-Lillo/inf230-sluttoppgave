@@ -1,0 +1,238 @@
+@prefix :       <http://example.org/inf230-oppgaveB#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+
+<http://example.org/inf230-oppgaveB>
+    a owl:Ontology ;
+    rdfs:label "Kredittvurdering og forklaringstjeneste – domeneontologi" ;
+    rdfs:comment """INF230 Oppgave B. Scenario: en automatisk kredittvurderingsplattform (Program/Scoringsmodell) som tar Avgjørelser om lånesøknader, og en semantisk forklaringstjeneste som produserer Forklaringer for ulike Aktører (Lånesøker, Dataforsker).
+Avgrensning: den interne oppbygningen av modellen, driften av plattformen og selve dataen er utenfor scope. Fokus: systemets oppbygning, relasjonene mellom begrepene, og hvordan forklaringer produseres og kvalitetssikres (Vurdering).
+Bygget etter en CRUD/aktør-metodikk: hver Aktør sine skape-/lese-handlinger er styrt av et målbart kriterium (f.eks. forståelighetstall over/under en grense), ikke av maskinell intensjon.""" .
+
+#  Nivå 1: toppklasser, med DOLCE-forankring i kommentarfeltet.
+
+:Aktør a owl:Class ;
+    rdfs:label "Aktør" ;
+    rdfs:comment "DOLCE-forankring: agentive-physical-object. Et menneske som handler med intensjon i systemet (i motsetning til Program, som bare handler etter gitte kriterier)." .
+
+:Opplysning a owl:Class ;
+    rdfs:label "Opplysning" ;
+    rdfs:comment "DOLCE-forankring: non-agentive-social-object. All informasjon systemet produserer, lagrer eller bruker. Underklassene arver denne plasseringen." .
+
+:Program a owl:Class ;
+    rdfs:label "Program" ;
+    rdfs:comment "DOLCE-forankring: non-agentive-social-object. Programvare som handler etter kriterier, og ikke etter en egen intensjon." .
+
+#  Nivå 2:
+
+:Person a owl:Class ; rdfs:subClassOf :Aktør ;
+    rdfs:label "Person" .
+
+:Avgjørelse a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Avgjørelse" ;
+    rdfs:comment "Utfallet av kredittvurderingen av en lånesøknad, tatt av en Scoringsmodell." .
+
+:Faktorutsagn a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Faktorutsagn" ;
+    rdfs:comment "Ett utsagn inni en Forklaring om hvordan en Søknadsfaktor påvirket Avgjørelsen." .
+
+:Forklaringsmetode a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Forklaringsmetode" .
+
+:Modelltype a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Modelltype" .
+
+:Forklaring a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Forklaring" ;
+    rdfs:comment "Forklarer en Avgjørelse; består av ett eller flere Faktorutsagn." .
+
+:Søknadsfaktor a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Søknadsfaktor" ;
+    rdfs:comment "En egenskap ved lånesøknaden, f.eks. gjeldsgrad, betalingsanmerkninger eller lånebeløp." .
+
+:Vurdering a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Vurdering" ;
+    rdfs:comment "Kvalitetssjekk av en Forklaring, basert på et forståelighetstall. Sendes til en Dataforsker når tallet er under grensen." .
+
+:Scoringsmodell a owl:Class ; rdfs:subClassOf :Program ;
+    rdfs:label "Scoringsmodell" .
+
+#  Nivå 3: ingen underklasser under disse.
+
+:Lånesøker a owl:Class ; rdfs:subClassOf :Person ;
+    rdfs:label "Lånesøker" ;
+    skos:definition "En Lånesøker er en Person som har søkt om lån." .
+
+:Dataforsker a owl:Class ; rdfs:subClassOf :Person ;
+    rdfs:label "Dataforsker" .
+
+:Godkjent a owl:Class ; rdfs:subClassOf :Avgjørelse ;
+    rdfs:label "Godkjent", "Innvilget" ;
+    skos:definition "Godkjent er en Avgjørelse som sier ja." .
+
+:Avslag a owl:Class ; rdfs:subClassOf :Avgjørelse ;
+    rdfs:label "Avslag", "Avslått" ;
+    skos:definition "Avslag er en Avgjørelse som sier nei." .
+
+:ManuellBehandling a owl:Class ; rdfs:subClassOf :Avgjørelse ;
+    rdfs:label "Sendt til manuell behandling" ;
+    skos:definition "Sendt til manuell behandling er en Avgjørelse som verken sier ja eller nei, men overlater søknaden til videre vurdering av en Dataforsker." .
+
+:TaltFor a owl:Class ; rdfs:subClassOf :Faktorutsagn ;
+    rdfs:label "Talte for" ;
+    skos:definition "Talte for er et Faktorutsagn som dro mot ja." .
+
+:TaltMot a owl:Class ; rdfs:subClassOf :Faktorutsagn ;
+    rdfs:label "Talte mot" ;
+    skos:definition "Talte mot er et Faktorutsagn som dro mot nei." .
+
+:SerInnIModellen a owl:Class ; rdfs:subClassOf :Forklaringsmetode ;
+    rdfs:label "Ser inn i modellen" ;
+    skos:definition "Ser inn i modellen er en Forklaringsmetode som åpner modellen for å lage forklaringen." .
+
+:TesterUtenfra a owl:Class ; rdfs:subClassOf :Forklaringsmetode ;
+    rdfs:label "Tester utenfra" ;
+    skos:definition "Tester utenfra er en Forklaringsmetode som ikke åpner modellen." .
+
+:ÅpenModell a owl:Class ; rdfs:subClassOf :Modelltype ;
+    rdfs:label "Åpen modell" ;
+    skos:definition "Åpen modell er en Modelltype du kan se inn i (gjennomsiktig)." .
+
+:LukketModell a owl:Class ; rdfs:subClassOf :Modelltype ;
+    rdfs:label "Lukket modell" ;
+    skos:definition "Lukket modell er en Modelltype du ikke kan se inn i (ugjennomsiktig)." .
+
+#  Objektrelasjoner (fra B.2.1-listen)
+
+:gjelderLånesøker a owl:ObjectProperty ;
+    rdfs:label "gjelder lånesøker" ;
+    rdfs:domain :Avgjørelse ; rdfs:range :Lånesøker ;
+    rdfs:comment "Avgjørelsen gjelder en lånesøker." .
+
+:tattAv a owl:ObjectProperty ;
+    rdfs:label "tatt av" ;
+    rdfs:domain :Avgjørelse ; rdfs:range :Scoringsmodell ;
+    rdfs:comment "Avgjørelsen er tatt av en scoringsmodell." .
+
+:harModelltype a owl:ObjectProperty ;
+    rdfs:label "har modelltype" ;
+    rdfs:domain :Scoringsmodell ; rdfs:range :Modelltype ;
+    rdfs:comment "Scoringsmodellen har en modelltype." .
+
+:forklarer a owl:ObjectProperty ;
+    rdfs:label "forklarer" ;
+    rdfs:domain :Forklaring ; rdfs:range :Avgjørelse ;
+    rdfs:comment "Forklaringen forklarer en avgjørelse." .
+
+:lagetMed a owl:ObjectProperty ;
+    rdfs:label "laget med" ;
+    rdfs:domain :Forklaring ; rdfs:range :Forklaringsmetode ;
+    rdfs:comment "Forklaringen ble laget med en forklaringsmetode." .
+
+:passerModelltype a owl:ObjectProperty ;
+    rdfs:label "passer modelltype" ;
+    rdfs:domain :Forklaringsmetode ; rdfs:range :Modelltype ;
+    rdfs:comment "Forklaringsmetoden passer en modelltype." .
+
+:bestårAvSøknadsfaktor a owl:ObjectProperty ;
+    rdfs:label "består av søknadsfaktor" ;
+    rdfs:domain :Forklaringsmetode ; rdfs:range :Søknadsfaktor ;
+    rdfs:comment "Forklaringsmetoden består av søknadsfaktor, dvs. hvilke faktorer metoden bruker når den beregner en forklaring." .
+
+:bestårAvFaktorutsagn a owl:ObjectProperty ;
+    rdfs:label "består av faktorutsagn" ;
+    rdfs:domain :Forklaring ; rdfs:range :Faktorutsagn ;
+    rdfs:comment "Forklaringen består av faktorutsagn." .
+
+:gjelderSøknadsfaktor a owl:ObjectProperty ;
+    rdfs:label "gjelder søknadsfaktor" ;
+    rdfs:domain :Faktorutsagn ; rdfs:range :Søknadsfaktor ;
+    rdfs:comment "Faktorutsagnet gjelder en søknadsfaktor." .
+
+:sendesTil a owl:ObjectProperty ;
+    rdfs:label "sendes til" ;
+    rdfs:domain :Vurdering ; rdfs:range :Dataforsker ;
+    rdfs:comment "Vurderingen sendes til en dataforsker (når forståelighetstallet er under grensen)." .
+
+:vurdererForklaring a owl:ObjectProperty ;
+    rdfs:label "vurderer forklaring" ;
+    rdfs:domain :Vurdering ; rdfs:range :Forklaring ;
+    rdfs:comment "Lagt til utover B.2.1-listen: kobler Vurderingen til den Forklaringen den kvalitetssjekker. Uten denne relasjonen har Vurdering ingen kobling til resten av grafen, og målet om å vite 'hvem godkjente forklaringen' kan ikke vises." .
+
+#  Datarelasjoner
+
+:harBidragsverdi a owl:DatatypeProperty ;
+    rdfs:label "har bidragsverdi" ;
+    rdfs:domain :Faktorutsagn ;
+    rdfs:range [ a rdfs:Datatype ;
+                 owl:onDatatype xsd:decimal ;
+                 owl:withRestrictions ( [ xsd:minInclusive "0.0"^^xsd:decimal ]
+                                        [ xsd:maxInclusive "1.0"^^xsd:decimal ] )
+               ] ;
+    rdfs:comment "Tallet skal ligge mellom 0 og 1. Summen av harBidragsverdi for alle Faktorutsagn i samme Forklaring skal være 1." .
+
+:harForståelighetstall a owl:DatatypeProperty ;
+    rdfs:label "har forståelighetstall" ;
+    rdfs:domain :Vurdering ;
+    rdfs:range [ a rdfs:Datatype ;
+                 owl:onDatatype xsd:decimal ;
+                 owl:withRestrictions ( [ xsd:minInclusive "0.0"^^xsd:decimal ]
+                                        [ xsd:maxInclusive "1.0"^^xsd:decimal ] )
+               ] ;
+    rdfs:comment "Brukes som kriterium: over grensen = forklaringen vises til lånesøkeren. Under grensen = Vurderingen sendes til en Dataforsker." .
+
+:tattAutomatisk a owl:DatatypeProperty ;
+    rdfs:label "tatt automatisk" ;
+    rdfs:domain :Avgjørelse ; rdfs:range xsd:boolean ;
+    rdfs:comment "Kriterium for å lage en Forklaring: ble avgjørelsen tatt av maskinen (true), eller er den under manuell behandling (false)?" .
+
+#  Eksempelinstanser (viser hvordan klassene og relasjonene binder seg sammen i praksis)
+
+:Kari a :Lånesøker ; rdfs:label "Kari" .
+:Ola a :Dataforsker ; rdfs:label "Ola" .
+
+:ModelltypeLukket a :LukketModell ; rdfs:label "Lukket modelltype" .
+
+:ScoringsmodellV4 a :Scoringsmodell ;
+    rdfs:label "Skåringsmodell v4" ;
+    :harModelltype :ModelltypeLukket .
+
+:MetodeAdditiv a :TesterUtenfra ;
+    rdfs:label "Additiv faktorfordeling" .
+
+:FaktorGjeldsgrad a :Søknadsfaktor ; rdfs:label "Gjeldsgrad" .
+:FaktorBetalingsanmerkninger a :Søknadsfaktor ; rdfs:label "Betalingsanmerkninger" .
+:FaktorLånebeløp a :Søknadsfaktor ; rdfs:label "Lånebeløp" .
+
+:Sak8817 a :Avslag ;
+    rdfs:label "Sak 8817" ;
+    :gjelderLånesøker :Kari ;
+    :tattAv :ScoringsmodellV4 ;
+    :tattAutomatisk true .
+
+:Forklaring8817a a :Forklaring ;
+    rdfs:label "Forklaring 8817a" ;
+    :forklarer :Sak8817 ;
+    :lagetMed :MetodeAdditiv ;
+    :bestårAvFaktorutsagn :Utsagn_Gjeldsgrad, :Utsagn_Betalingsanmerkninger, :Utsagn_Lånebeløp .
+
+# Bidragsverdiene under summerer til 1.00 (0.38 + 0.54 + 0.08).
+:Utsagn_Gjeldsgrad a :TaltMot ;
+    :gjelderSøknadsfaktor :FaktorGjeldsgrad ;
+    :harBidragsverdi "0.38"^^xsd:decimal .
+
+:Utsagn_Betalingsanmerkninger a :TaltMot ;
+    :gjelderSøknadsfaktor :FaktorBetalingsanmerkninger ;
+    :harBidragsverdi "0.54"^^xsd:decimal .
+
+:Utsagn_Lånebeløp a :TaltFor ;
+    :gjelderSøknadsfaktor :FaktorLånebeløp ;
+    :harBidragsverdi "0.08"^^xsd:decimal .
+
+:Vurdering8817 a :Vurdering ;
+    rdfs:label "Vurdering av forklaring 8817a" ;
+    :vurdererForklaring :Forklaring8817a ;
+    :harForståelighetstall "0.81"^^xsd:decimal .

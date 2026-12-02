@@ -1,0 +1,175 @@
+#Medlemmer:
+# Karl Jonas Alfredsen, Jonas Lillo-Stenberg.
+
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix :     <http://example.org/jernbane#> .
+@base         <http://example.org/jernbane#> .
+
+# Jernbane-ontologi – samlet TBoks + ABoks
+#
+# A.1: Jeg lagde klassene Tjeneste, Driftsutstyr og Togstasjon.
+# Togtur er en subklasse av Tjeneste, og Tog er en subklasse av Driftsutstyr.
+# gjørBrukAv går fra Tjeneste til Driftsutstyr, og kjøresAv er en mer spesifikk versjon av den samme relasjonen (subPropertyOf).
+# startstasjon og endestasjon går fra Togtur til Togstasjon.
+#
+# A.2: Jeg lagde et eksempel med en togtur fra Moss til Stabekk.
+# Alle individene har egne navn, og jeg måtte legge til avgangstid, ankomsttid og antallVogner
+# som nye egenskaper her, siden de ikke fantes fra A.1.
+#
+# A.4: Her la jeg til tre regler med owl:Restriction:
+# 1) en togtur må kjøres av minst ett tog, 
+# 2) en togtur må ha minst én start- og én endestasjon, 
+# 3) hvis noe driftsutstyr kjører en togtur, så er det et tog. 
+# Til den siste regelen trengte jeg en ny relasjon, kjører, som bare er kjøresAv baklengs (owl:inverseOf).
+#
+# A.5: "når stopper tog på en stasjon, og hva er endepunktene deres". 
+# Problemet er at start/endestasjon ikke holdt, siden et tog kan stoppe på
+# stasjoner underveis også, og ikke bare i endene. Derfor la jeg til en
+# egen Stopp-klasse med stasjon og tidspunkt, koblet til togturen
+# med harStopp. Testet med en SPARQL-spørring mot et stopp på
+# Ås, som returnerer tiden 10:15 som ble lagt inn.
+#
+# A.6: Tjeneste, Driftsutstyr og Togstasjon hadde
+# ingen overklasse fra før, så jeg la til Aktivitet, FysiskObjekt og
+# Sted som de nærmeste overbegrepene, med en kort definisjon av
+# hver med skos:definition.
+#
+# A.7: Eksporterer ABoksen (individene fra A.2) til en egen JSON-LD-fil, siden oppgaven ba om at den skulle
+# inneholde bare ABoksen, mens denne TTL-fila inneholder både TBoks og ABoks.
+
+# TBOKS
+
+# --- Klasser ---
+
+# Toppnivåklasser (genus for genus-differentia-definisjonene under)
+:Aktivitet a rdfs:Class .
+:FysiskObjekt a rdfs:Class .
+:Sted a rdfs:Class .
+
+:Tjeneste a rdfs:Class ;
+    rdfs:subClassOf :Aktivitet ;
+    skos:definition "En tjeneste er en aktivitet som kan gjøre bruk av driftsutstyr for å oppfylle et formål for noen andre."@nb .
+
+:Driftsutstyr a rdfs:Class ;
+    rdfs:subClassOf :FysiskObjekt ;
+    skos:definition "Driftsutstyr er et fysisk objekt som brukes til å utføre eller drifte en tjeneste."@nb .
+
+:Togstasjon a rdfs:Class ;
+    rdfs:subClassOf :Sted ;
+    skos:definition "En togstasjon er et sted der togturer kan starte, ende eller ha stopp underveis."@nb .
+
+:Stopp a rdfs:Class .
+
+# Togturer er en type tjeneste
+:Togtur a rdfs:Class ;
+    rdfs:subClassOf :Tjeneste .
+
+# Tog er en type driftsutstyr
+:Tog a rdfs:Class ;
+    rdfs:subClassOf :Driftsutstyr .
+
+# --- Relasjoner ---
+
+# Tjenester kan gjøre bruk av driftsutstyr
+:gjørBrukAv a rdf:Property, owl:ObjectProperty ;
+    rdfs:domain :Tjeneste ;
+    rdfs:range :Driftsutstyr .
+
+# "kjøres av" er mer spesifikk enn "gjør bruk av"
+:kjøresAv a rdf:Property, owl:ObjectProperty ;
+    rdfs:subPropertyOf :gjørBrukAv .
+
+# "kjører" er den inverse relasjonen til "kjøres av"
+:kjører a owl:ObjectProperty ;
+    owl:inverseOf :kjøresAv .
+
+# Start- og endestasjon til en togtur må være togstasjoner
+:startstasjon a rdf:Property, owl:ObjectProperty ;
+    rdfs:domain :Togtur ;
+    rdfs:range :Togstasjon .
+
+:endestasjon a rdf:Property, owl:ObjectProperty ;
+    rdfs:domain :Togtur ;
+    rdfs:range :Togstasjon .
+
+# En togtur kan ha flere stopp underveis (ikke bare start/slutt)
+:harStopp a rdf:Property, owl:ObjectProperty ;
+    rdfs:domain :Togtur ;
+    rdfs:range :Stopp .
+
+# Hvert stopp skjer på én togstasjon, til ett tidspunkt
+:stoppStasjon a rdf:Property, owl:ObjectProperty ;
+    rdfs:domain :Stopp ;
+    rdfs:range :Togstasjon .
+
+:stopptid a rdf:Property, owl:DatatypeProperty ;
+    rdfs:domain :Stopp ;
+    rdfs:range xsd:dateTime .
+
+# Egenskaper som ble innført sammen med A.2-ABoksen
+:avgangstid a rdf:Property, owl:DatatypeProperty ;
+    rdfs:domain :Togtur ;
+    rdfs:range xsd:dateTime .
+
+:ankomsttid a rdf:Property, owl:DatatypeProperty ;
+    rdfs:domain :Togtur ;
+    rdfs:range xsd:dateTime .
+
+:antallVogner a rdf:Property, owl:DatatypeProperty ;
+    rdfs:domain :Tog ;
+    rdfs:range xsd:integer .
+
+# --- OWL-aksiomer ---
+
+# 1) Hver togtur kjøres av minst ett tog
+:Togtur rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :kjøresAv ;
+    owl:someValuesFrom :Tog
+] .
+
+# 2) Hver togtur har minst en startstasjon og minst en endestasjon
+:Togtur rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :startstasjon ;
+    owl:someValuesFrom :Togstasjon
+] , [
+    a owl:Restriction ;
+    owl:onProperty :endestasjon ;
+    owl:someValuesFrom :Togstasjon
+] .
+
+# 3) Driftsutstyr som kjører en togtur, er et tog
+[
+    a owl:Class ;
+    owl:intersectionOf ( :Driftsutstyr [
+        a owl:Restriction ;
+        owl:onProperty :kjører ;
+        owl:someValuesFrom :Togtur
+    ] )
+] rdfs:subClassOf :Tog .
+
+# ABOKS
+
+:Moss a :Togstasjon .
+:Stabekk a :Togstasjon .
+:Ås a :Togstasjon .
+
+:Tog_MossStabekk a :Tog ;
+    :antallVogner 8 .
+
+:Stopp_MossStabekk_Ås a :Stopp ;
+    :stoppStasjon :Ås ;
+    :stopptid "2026-09-16T10:15:00+02:00"^^xsd:dateTime .
+
+:Togtur_MossStabekk_20260916 a :Togtur ;
+    :startstasjon :Moss ;
+    :endestasjon :Stabekk ;
+    :avgangstid "2026-09-16T09:54:00+02:00"^^xsd:dateTime ;
+    :ankomsttid "2026-09-16T10:49:00+02:00"^^xsd:dateTime ;
+    :kjøresAv :Tog_MossStabekk ;
+    :harStopp :Stopp_MossStabekk_Ås .

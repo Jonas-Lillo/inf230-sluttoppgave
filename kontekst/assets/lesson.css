@@ -1,0 +1,274 @@
+/* INF230 teaching workspace: shared stylesheet for lessons and reference docs.
+   Linked by every document in ./lessons and ./reference. Keep it generic. */
+
+:root {
+  --ink: #111110;
+  --ink-soft: #4a4a44;
+  --paper: #fffff8;
+  --rule: #d8d6c8;
+  --accent: #7a2518;
+  --good: #16624a;
+  --bad: #9a2617;
+  --code-bg: #f4f2e7;
+  --measure: 40rem;
+}
+
+html { font-size: 17px; background: var(--paper); }
+
+body {
+  margin: 0 auto;
+  padding: 3.5rem 1.6rem 6rem;
+  max-width: 58rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  line-height: 1.55;
+  counter-reset: step;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+h1 { font-size: 2.1rem; max-width: var(--measure); margin: 0 0 0.3rem; }
+h2 { font-size: 1.35rem; margin: 3rem 0 0.8rem; max-width: var(--measure); }
+h3 { font-size: 1.08rem; margin: 2rem 0 0.5rem; max-width: var(--measure); }
+
+p, ul, ol, dl { max-width: var(--measure); }
+p { margin: 0 0 1rem; }
+li { margin-bottom: 0.35rem; }
+
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--rule); }
+a:hover { border-bottom-color: var(--accent); }
+
+.kicker {
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin: 0 0 0.6rem;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+  font-style: italic;
+  max-width: var(--measure);
+  margin: 0 0 2rem;
+}
+
+.meta {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.6rem 0;
+  margin: 0 0 2.5rem;
+  max-width: var(--measure);
+}
+
+/* The single tangible win this lesson delivers. */
+.goal {
+  border-left: 3px solid var(--accent);
+  padding: 0.2rem 0 0.2rem 1.1rem;
+  margin: 0 0 2.5rem;
+  max-width: var(--measure);
+}
+.goal p:last-child { margin-bottom: 0; }
+
+/* Numbered sections of a lesson. */
+.step > h2::before {
+  counter-increment: step;
+  content: counter(step) ". ";
+  color: var(--ink-soft);
+}
+
+/* Margin note. Falls inline on narrow screens. */
+.note {
+  float: right;
+  clear: right;
+  width: 15rem;
+  margin: 0.3rem -17rem 1rem 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.note code { font-size: 0.78rem; }
+
+code, kbd, pre {
+  font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.86em;
+}
+code { background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 2px; }
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  max-width: var(--measure);
+  line-height: 1.45;
+}
+pre code { background: none; padding: 0; }
+
+table { border-collapse: collapse; margin: 0 0 1.4rem; font-size: 0.92rem; }
+th, td { text-align: left; padding: 0.4rem 1.1rem 0.4rem 0; vertical-align: top; }
+thead th { border-bottom: 1px solid var(--ink); font-weight: 600; }
+tbody tr { border-bottom: 1px solid var(--rule); }
+
+blockquote {
+  margin: 0 0 1.2rem;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--rule);
+  color: var(--ink-soft);
+  max-width: var(--measure);
+}
+
+.cite { font-size: 0.82rem; color: var(--ink-soft); }
+
+/* Source recommendation block at the end of a lesson. */
+.source {
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1.1rem 1.2rem;
+  max-width: var(--measure);
+  margin: 0 0 1.4rem;
+}
+.source h3 { margin-top: 0; }
+.source p:last-child { margin-bottom: 0; }
+
+.ask {
+  border-top: 1px solid var(--rule);
+  margin-top: 3.5rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  max-width: var(--measure);
+}
+
+/* Quiz widget, styled by assets/quiz.js */
+.quiz { max-width: var(--measure); margin: 0 0 1.6rem; }
+.quiz-q { font-weight: 600; margin: 0 0 0.7rem; }
+.quiz-opts { list-style: none; padding: 0; margin: 0; }
+.quiz-opts li { margin: 0 0 0.4rem; }
+.quiz-opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 0.95rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+  color: inherit;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--ink-soft); }
+.quiz-opt:disabled { cursor: default; opacity: 0.75; }
+.quiz-opt.is-right { border-color: var(--good); background: #eef5f1; opacity: 1; }
+.quiz-opt.is-wrong { border-color: var(--bad); background: #f8eeec; opacity: 1; }
+.quiz-fb {
+  font-size: 0.88rem;
+  margin: 0.6rem 0 0;
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--rule);
+  color: var(--ink-soft);
+}
+.quiz-score { font-size: 0.85rem; color: var(--ink-soft); font-style: italic; }
+
+/* Recall card, styled by assets/quiz.js */
+.recall {
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.8rem 1rem;
+  margin: 0 0 0.7rem;
+  max-width: var(--measure);
+}
+.recall-prompt { margin: 0; font-size: 0.95rem; }
+.recall-btn {
+  font: inherit;
+  font-size: 0.82rem;
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.2rem 0.6rem;
+  margin-top: 0.5rem;
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+.recall-ans { display: none; margin: 0.6rem 0 0; font-size: 0.92rem; color: var(--ink-soft); }
+.recall.is-open .recall-ans { display: block; }
+.recall.is-open .recall-btn { display: none; }
+
+/* TTL exercise, styled by assets/ttl-check.js */
+.ttl-ex { max-width: 46rem; margin: 0 0 1.6rem; }
+.ttl-ex textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 15rem;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  padding: 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--code-bg);
+  color: var(--ink);
+  resize: vertical;
+}
+.ttl-bar { margin: 0.6rem 0; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.ttl-btn {
+  font: inherit;
+  font-size: 0.9rem;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 3px;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+}
+.ttl-btn.secondary { background: none; color: var(--ink-soft); border: 1px solid var(--rule); }
+.ttl-tally { font-size: 0.88rem; color: var(--ink-soft); }
+.ttl-results { list-style: none; padding: 0; margin: 0.4rem 0 0; font-size: 0.9rem; }
+.ttl-results li {
+  padding: 0.35rem 0 0.35rem 1.6rem;
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+}
+.ttl-results li::before {
+  position: absolute;
+  left: 0;
+  font-family: monospace;
+  font-weight: 700;
+}
+.ttl-results li.pass { color: var(--good); }
+.ttl-results li.pass::before { content: "OK"; font-size: 0.7rem; top: 0.5rem; }
+.ttl-results li.fail::before { content: "\00b7\00b7"; color: var(--ink-soft); }
+.ttl-results li .why { display: block; color: var(--ink-soft); font-size: 0.85rem; }
+.ttl-err {
+  color: var(--bad);
+  font-size: 0.88rem;
+  margin: 0.5rem 0 0;
+}
+
+@media (max-width: 1100px) {
+  .note {
+    float: none;
+    width: auto;
+    max-width: var(--measure);
+    margin: 0 0 1.2rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--rule);
+  }
+}
+
+@media print {
+  html { font-size: 11.5pt; }
+  body { max-width: none; padding: 0; }
+  a { color: var(--ink); border: none; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.75em; color: #666; }
+  .quiz-opt, .ttl-btn, .recall-btn { display: none; }
+  .recall-ans { display: block; }
+  .step, .source, pre, table { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}

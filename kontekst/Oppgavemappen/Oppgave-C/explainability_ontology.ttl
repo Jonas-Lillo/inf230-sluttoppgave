@@ -1,0 +1,412 @@
+# Deltakere: Karl Jonas Alfredsen, Jonas Lillo Stenberg, Iver Rannug Fossan. Gruppe 26.
+
+@prefix :       <http://example.org/inf230-oppgaveB#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+
+<http://example.org/inf230-oppgaveB>
+    a owl:Ontology ;
+    rdfs:label "Kredittvurdering og forklaringstjeneste – domeneontologi" ;
+    owl:versionInfo "Oppgave C: lagt til regler for antall (kardinalitet), unik id og eksempeldata (ABox)" ;
+    rdfs:comment """INF230 Oppgave B. Ontologien beskriver et system der et dataprogram (en Scoringsmodell) bestemmer om folk får lån eller ikke. Etterpå lager systemet en Forklaring på hvorfor, slik at både lånesøkeren og en dataforsker kan forstå avgjørelsen.
+Hva som ikke er med: hvordan modellen regner inni seg, hvordan systemet driftes, og selve dataene. Ontologien handler om hvilke deler systemet har, hvordan delene henger sammen, og hvordan forklaringer blir laget og sjekket (Vurdering).
+Hva som skjer i systemet, styres av tall og grenser som kan måles. For eksempel: er forståelighetstallet over grensen, vises forklaringen til lånesøkeren. Er det under, sendes den til en dataforsker.
+Filen har to deler: Del 1 er TBox (klassene, relasjonene og reglene), og Del 2 er ABox (eksempeldata med konkrete personer og saker).""" .
+
+#   DEL 1: TBox – klassene, relasjonene og reglene
+#  Nivå 1: de tre øverste klassene. Alle andre klasser er underklasser av én av disse.
+#  Hver av dem er koblet til en klasse i DOLCE.
+
+:Aktør a owl:Class ;
+    rdfs:label "Aktør" ;
+    rdfs:comment "DOLCE: agentive physical object, en fysisk ting som handler med vilje. Et menneske som gjør ting i systemet fordi det selv vil." .
+
+:Opplysning a owl:Class ;
+    rdfs:label "Opplysning" ;
+    rdfs:comment "DOLCE: non-agentive social object, noe som ikke handler selv og som bare finnes fordi mennesker har laget det. All informasjon systemet lager, lagrer eller bruker. Alle underklassene er også informasjon." .
+
+:Program a owl:Class ;
+    rdfs:label "Program" ;
+    rdfs:comment "DOLCE: non-agentive social object. Programvare som følger faste regler, og som ikke har en egen vilje." .
+
+#  Nivå 2: underklasser av toppklassene.
+
+:Person a owl:Class ; rdfs:subClassOf :Aktør ;
+    rdfs:label "Person" .
+
+:Avgjørelse a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Avgjørelse" ;
+    rdfs:comment "Resultatet når en Scoringsmodell har vurdert en lånesøknad: ja, nei eller manuell behandling." .
+
+:Faktorutsagn a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Faktorutsagn" ;
+    rdfs:comment "Én setning i en Forklaring som sier hvordan én Søknadsfaktor påvirket Avgjørelsen." .
+
+:Forklaringsmetode a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Forklaringsmetode" .
+
+:Modelltype a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Modelltype" .
+
+:Forklaring a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Forklaring" ;
+    rdfs:comment "Forklarer hvorfor en Avgjørelse ble som den ble. Består av ett eller flere Faktorutsagn." .
+
+:Søknadsfaktor a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Søknadsfaktor" ;
+    rdfs:comment "Noe ved lånesøknaden som modellen ser på, f.eks. gjeldsgrad, betalingsanmerkninger eller lånebeløp." .
+
+:Vurdering a owl:Class ; rdfs:subClassOf :Opplysning ;
+    rdfs:label "Vurdering" ;
+    rdfs:comment "En sjekk av om en Forklaring er lett å forstå. Gir et forståelighetstall. Er tallet under grensen, sendes Vurderingen til en Dataforsker." .
+
+:Scoringsmodell a owl:Class ; rdfs:subClassOf :Program ;
+    rdfs:label "Scoringsmodell" .
+
+#  Nivå 3: de nederste klassene. Disse har ingen underklasser.
+
+:Lånesøker a owl:Class ; rdfs:subClassOf :Person ;
+    rdfs:label "Lånesøker" ;
+    skos:definition "En Lånesøker er en Person som har søkt om lån." .
+
+:Dataforsker a owl:Class ; rdfs:subClassOf :Person ;
+    rdfs:label "Dataforsker" .
+
+:Godkjent a owl:Class ; rdfs:subClassOf :Avgjørelse ;
+    rdfs:label "Godkjent", "Innvilget" ;
+    skos:definition "Godkjent er en Avgjørelse som sier ja." .
+
+:Avslag a owl:Class ; rdfs:subClassOf :Avgjørelse ;
+    rdfs:label "Avslag", "Avslått" ;
+    skos:definition "Avslag er en Avgjørelse som sier nei." .
+
+:ManuellBehandling a owl:Class ; rdfs:subClassOf :Avgjørelse ;
+    rdfs:label "Sendt til manuell behandling" ;
+    skos:definition "Sendt til manuell behandling er en Avgjørelse som verken sier ja eller nei, men sender søknaden videre til en Dataforsker som ser på den." .
+
+:TaltFor a owl:Class ; rdfs:subClassOf :Faktorutsagn ;
+    rdfs:label "Talte for" ;
+    skos:definition "Talte for er et Faktorutsagn om en faktor som trakk i retning av ja." .
+
+:TaltMot a owl:Class ; rdfs:subClassOf :Faktorutsagn ;
+    rdfs:label "Talte mot" ;
+    skos:definition "Talte mot er et Faktorutsagn om en faktor som trakk i retning av nei." .
+
+:SerInnIModellen a owl:Class ; rdfs:subClassOf :Forklaringsmetode ;
+    rdfs:label "Ser inn i modellen" ;
+    skos:definition "Ser inn i modellen er en Forklaringsmetode som ser på hvordan modellen regner inni seg for å lage forklaringen." .
+
+:TesterUtenfra a owl:Class ; rdfs:subClassOf :Forklaringsmetode ;
+    rdfs:label "Tester utenfra" ;
+    skos:definition "Tester utenfra er en Forklaringsmetode som ikke ser inni modellen, men prøver ulike inndata og ser hva som kommer ut." .
+
+:ÅpenModell a owl:Class ; rdfs:subClassOf :Modelltype ;
+    rdfs:label "Åpen modell" ;
+    skos:definition "Åpen modell er en Modelltype du kan se inn i (gjennomsiktig)." .
+
+:LukketModell a owl:Class ; rdfs:subClassOf :Modelltype ;
+    rdfs:label "Lukket modell" ;
+    skos:definition "Lukket modell er en Modelltype du ikke kan se inn i (ugjennomsiktig)." .
+
+#  Disjunkte klasser (lagt til i C): ingenting kan være med i to av klassene i samme liste.
+#  En avgjørelse kan for eksempel ikke være både Godkjent og Avslag.
+
+[] a owl:AllDisjointClasses ; owl:members ( :Godkjent :Avslag :ManuellBehandling ) .
+[] a owl:AllDisjointClasses ; owl:members ( :TaltFor :TaltMot ) .
+[] a owl:AllDisjointClasses ; owl:members ( :SerInnIModellen :TesterUtenfra ) .
+[] a owl:AllDisjointClasses ; owl:members ( :ÅpenModell :LukketModell ) .
+
+#  Objektrelasjoner (fra B.2.1-listen): relasjoner som kobler ett individ til et annet individ.
+#  C.1.1: hvor mange hver relasjon kan koble sammen (kardinalitet), står i kommentaren til relasjonen.
+#    owl:FunctionalProperty        -> subjektet kan bare peke på ett objekt               (n-til-1)
+#    owl:InverseFunctionalProperty -> objektet kan bare ha ett subjekt som peker på det   (1-til-n)
+#    begge to                      -> én peker på én, begge veier                         (1-til-1)
+
+:gjelderLånesøker a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "gjelder lånesøker" ;
+    rdfs:domain :Avgjørelse ; rdfs:range :Lånesøker ;
+    rdfs:comment "Sier hvem avgjørelsen gjelder. n-til-1: hver avgjørelse gjelder én lånesøker, men én lånesøker kan ha flere avgjørelser." .
+
+:tattAv a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "tatt av" ;
+    rdfs:domain :Avgjørelse ; rdfs:range :Scoringsmodell ;
+    rdfs:comment "Sier hvilken scoringsmodell som tok avgjørelsen. n-til-1: hver avgjørelse er tatt av én modell, men én modell tar mange avgjørelser." .
+
+:harModelltype a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "har modelltype" ;
+    rdfs:domain :Scoringsmodell ; rdfs:range :Modelltype ;
+    rdfs:comment "Sier om scoringsmodellen er åpen eller lukket. n-til-1: hver modell har én modelltype, men mange modeller kan ha samme type." .
+
+:forklarer a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "forklarer" ;
+    rdfs:domain :Forklaring ; rdfs:range :Avgjørelse ;
+    rdfs:comment "Sier hvilken avgjørelse forklaringen handler om. n-til-1: hver forklaring handler om nøyaktig én avgjørelse, men én avgjørelse kan få flere forklaringer (f.eks. én til lånesøkeren og én til dataforskeren)." .
+
+:lagetMed a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "laget med" ;
+    rdfs:domain :Forklaring ; rdfs:range :Forklaringsmetode ;
+    rdfs:comment "Sier hvilken forklaringsmetode som ble brukt. n-til-1: hver forklaring er laget med én metode, men én metode kan brukes til mange forklaringer." .
+
+:passerModelltype a owl:ObjectProperty ;
+    rdfs:label "passer modelltype" ;
+    rdfs:domain :Forklaringsmetode ; rdfs:range :Modelltype ;
+    rdfs:comment "Sier hvilke modelltyper metoden kan brukes på. n-til-n: en metode kan passe flere modelltyper, og en modelltype kan passe flere metoder. For eksempel passer en metode som tester utenfra både åpne og lukkede modeller." .
+
+:bestårAvSøknadsfaktor a owl:ObjectProperty ;
+    rdfs:label "består av søknadsfaktor" ;
+    rdfs:domain :Forklaringsmetode ; rdfs:range :Søknadsfaktor ;
+    rdfs:comment "Sier hvilke søknadsfaktorer metoden ser på når den lager en forklaring. n-til-n: en metode bruker flere faktorer, og samme faktor kan brukes av flere metoder." .
+
+:bestårAvFaktorutsagn a owl:ObjectProperty, owl:InverseFunctionalProperty ;
+    rdfs:label "består av faktorutsagn" ;
+    rdfs:domain :Forklaring ; rdfs:range :Faktorutsagn ;
+    rdfs:comment "Sier hvilke faktorutsagn forklaringen består av. 1-til-n: en forklaring kan ha mange utsagn, men hvert utsagn hører bare til én forklaring." .
+
+:erDelAvForklaring a owl:ObjectProperty, owl:FunctionalProperty ;
+    owl:inverseOf :bestårAvFaktorutsagn ;
+    rdfs:label "er del av forklaring" ;
+    rdfs:domain :Faktorutsagn ; rdfs:range :Forklaring ;
+    rdfs:comment "Lagt til i C. Samme relasjon som bestårAvFaktorutsagn, bare motsatt vei (invers): «utsagnet er del av forklaringen» i stedet for «forklaringen består av utsagnet». Gjør C.1.4-kravet på Faktorutsagn lettere å lese." .
+
+:gjelderSøknadsfaktor a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "gjelder søknadsfaktor" ;
+    rdfs:domain :Faktorutsagn ; rdfs:range :Søknadsfaktor ;
+    rdfs:comment "Sier hvilken søknadsfaktor utsagnet handler om. n-til-1: hvert utsagn handler om én faktor, men samme faktor (f.eks. gjeldsgrad) kan dukke opp i utsagn i mange forklaringer." .
+
+:sendesTil a owl:ObjectProperty ;
+    rdfs:label "sendes til" ;
+    rdfs:domain :Vurdering ; rdfs:range :Dataforsker ;
+    rdfs:comment "Sier hvilken dataforsker vurderingen sendes til. Brukes bare når forståelighetstallet er under grensen, så den er ikke obligatorisk." .
+
+:vurdererForklaring a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
+    rdfs:label "vurderer forklaring" ;
+    rdfs:domain :Vurdering ; rdfs:range :Forklaring ;
+    rdfs:comment "Lagt til selv (står ikke i B.2.1-listen). Sier hvilken forklaring vurderingen sjekker. Uten denne relasjonen henger Vurdering ikke sammen med resten av grafen, og vi kan ikke se hvem som godkjente forklaringen. 1-til-1: hver forklaring får én vurdering, og hver vurdering gjelder én forklaring." .
+
+#  Datarelasjoner: kobler et individ til en verdi (tekst, tall eller sann/usann), ikke til et annet individ.
+
+:harId a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "har id" ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Lagt til i C (C.1.2 og C.1.5). En unik id, f.eks. saksnummer, ansattnummer eller modell-id. To ulike individer kan ikke ha samme id." .
+
+:harNavn a owl:DatatypeProperty ;
+    rdfs:label "har navn" ;
+    rdfs:domain :Aktør ; rdfs:range xsd:string ;
+    rdfs:comment "Lagt til i C. Navnet til en Aktør. Alle Aktører må ha et navn." .
+
+:harVersjon a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "har versjon" ;
+    rdfs:domain :Program ; rdfs:range xsd:string ;
+    rdfs:comment "Lagt til i C. Versjonsnummeret til et Program. Alle Program må ha en versjon, slik at vi vet hvilken versjon som tok en avgjørelse." .
+
+:harBidragsverdi a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "har bidragsverdi" ;
+    rdfs:domain :Faktorutsagn ;
+    rdfs:range [ a rdfs:Datatype ;
+                 owl:onDatatype xsd:decimal ;
+                 owl:withRestrictions ( [ xsd:minInclusive "0.0"^^xsd:decimal ]
+                                        [ xsd:maxInclusive "1.0"^^xsd:decimal ] )
+               ] ;
+    rdfs:comment "Hvor mye en faktor betydde for avgjørelsen, som et tall mellom 0 og 1. Alle bidragsverdiene i samme Forklaring skal til sammen bli 1." .
+
+:harForståelighetstall a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "har forståelighetstall" ;
+    rdfs:domain :Vurdering ;
+    rdfs:range [ a rdfs:Datatype ;
+                 owl:onDatatype xsd:decimal ;
+                 owl:withRestrictions ( [ xsd:minInclusive "0.0"^^xsd:decimal ]
+                                        [ xsd:maxInclusive "1.0"^^xsd:decimal ] )
+               ] ;
+    rdfs:comment "Hvor lett forklaringen er å forstå, som et tall mellom 0 og 1. Over grensen: forklaringen vises til lånesøkeren. Under grensen: Vurderingen sendes til en Dataforsker." .
+
+:tattAutomatisk a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "tatt automatisk" ;
+    rdfs:domain :Avgjørelse ; rdfs:range xsd:boolean ;
+    rdfs:comment "Sier om maskinen tok avgjørelsen selv (true), eller om saken er sendt til manuell behandling (false). Bare avgjørelser som er tatt automatisk, får en Forklaring." .
+
+#  C.1.2 + C.1.5: alle individer i de tre toppklassene må ha nøyaktig én id, og to individer kan ikke ha samme id (owl:hasKey).
+#  Alle andre klasser er underklasser av disse, så de får samme krav (de arver det).
+
+:Aktør rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :harId ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty :harNavn ;
+      owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ;
+    owl:hasKey ( :harId ) .
+
+:Opplysning rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :harId ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ;
+    owl:hasKey ( :harId ) .
+
+:Program rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :harId ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty :harVersjon ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ;
+    owl:hasKey ( :harId ) .
+
+#  C.1.2: noen klasser har i tillegg sine egne verdier som må være med (nøyaktig én hver).
+
+:Avgjørelse rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :tattAutomatisk ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:boolean ] .
+
+:Faktorutsagn rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :harBidragsverdi ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] .
+
+:Vurdering rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :harForståelighetstall ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] .
+
+#  C.1.3: individer som MÅ være subjekt (første ledd i trippelen) i en bestemt relasjon.
+
+#  Hver Avgjørelse MÅ gjelde nøyaktig én Lånesøker og være tatt av nøyaktig én Scoringsmodell.
+:Avgjørelse rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :gjelderLånesøker ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Lånesøker ] ,
+    [ a owl:Restriction ; owl:onProperty :tattAv ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Scoringsmodell ] .
+
+#  Hver Forklaring MÅ forklare nøyaktig én Avgjørelse, være laget med én metode
+#  og bestå av minst ett Faktorutsagn.
+:Forklaring rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :forklarer ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Avgjørelse ] ,
+    [ a owl:Restriction ; owl:onProperty :lagetMed ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Forklaringsmetode ] ,
+    [ a owl:Restriction ; owl:onProperty :bestårAvFaktorutsagn ;
+      owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Faktorutsagn ] .
+
+#  Hvert Faktorutsagn MÅ gjelde nøyaktig én Søknadsfaktor.
+:Faktorutsagn rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :gjelderSøknadsfaktor ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Søknadsfaktor ] .
+
+#  Hver Vurdering MÅ vurdere nøyaktig én Forklaring.
+:Vurdering rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :vurdererForklaring ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Forklaring ] .
+
+#  C.1.4: individer som MÅ være objekt (tredje ledd i trippelen) i en bestemt relasjon.
+#  Vi snur relasjonen med owl:inverseOf. Da kan vi si at x må ha en pil av denne typen som peker inn på seg.
+
+#  Hvert Faktorutsagn MÅ være objektet i nøyaktig én trippel  (Forklaring, bestårAvFaktorutsagn, utsagn).
+#  Et utsagn kan ikke "henge løst" uten å høre til en forklaring.
+:Faktorutsagn rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty [ owl:inverseOf :bestårAvFaktorutsagn ] ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Forklaring ] .
+
+#  Hver Lånesøker MÅ være objektet i minst én trippel  (Avgjørelse, gjelderLånesøker, lånesøker).
+#  Dette følger av definisjonen: en Lånesøker er en Person som HAR søkt om lån.
+:Lånesøker rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty [ owl:inverseOf :gjelderLånesøker ] ;
+      owl:someValuesFrom :Avgjørelse ] .
+
+#  Hver Forklaring MÅ være objektet i nøyaktig én trippel  (Vurdering, vurdererForklaring, forklaring),
+#  Det betyr at alle forklaringer blir kvalitetssjekket.
+:Forklaring rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty [ owl:inverseOf :vurdererForklaring ] ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Vurdering ] .
+
+#   DEL 2: ABox – eksempeldata
+#   Individene (de konkrete tingene) har sitt eget navnerom, data:.
+#   Klassene og relasjonene fra Del 1 ligger i navnerommet :.
+#   Scenario: Kari søker om lån og får automatisk avslag fra
+#   scoringsmodellen. Systemet lager en forklaring ved å teste
+#   modellen utenfra. Lav gjeldsgrad talte for henne, men
+#   betalingsanmerkninger betydde mest og talte mot. Vurderingen
+#   gir forklaringen forståelighetstall 0.46. Det er under grensen
+#   (0.60), så forklaringen sendes til dataforskeren Ola før Kari får se den.
+#   12 individer, 16 objektrelasjoner (kanter), 19 datatype-attributter
+
+@prefix data:   <http://example.org/inf230-oppgaveB/data/> .
+
+#  Aktører
+
+data:Kari a owl:NamedIndividual, :Lånesøker ;
+    rdfs:label "Kari" ;
+    :harId "LS-1001" ;
+    :harNavn "Kari Nordmann" .
+
+data:Ola a owl:NamedIndividual, :Dataforsker ;
+    rdfs:label "Ola" ;
+    :harId "DF-2001" ;
+    :harNavn "Ola Dahl" .
+
+#  Modell og modelltype
+
+data:ScoringsmodellV4 a owl:NamedIndividual, :Scoringsmodell ;
+    rdfs:label "Scoringsmodell v4" ;
+    :harId "SM-004" ;
+    :harVersjon "4.2.1" ;
+    :harModelltype data:ModelltypeLukket .                             # kant 1
+
+data:ModelltypeLukket a owl:NamedIndividual, :LukketModell ;
+    rdfs:label "Lukket modelltype" ;
+    :harId "MT-LUKKET" .
+
+#  Forklaringsmetode og søknadsfaktorer
+
+data:MetodeAdditiv a owl:NamedIndividual, :TesterUtenfra ;
+    rdfs:label "Additiv faktorfordeling" ;
+    :harId "FM-ADDITIV" ;
+    :passerModelltype data:ModelltypeLukket ;                          # kant 2
+    :bestårAvSøknadsfaktor data:FaktorGjeldsgrad ,                     # kant 3
+                           data:FaktorBetalingsanmerkninger .          # kant 4
+
+data:FaktorGjeldsgrad a owl:NamedIndividual, :Søknadsfaktor ;
+    rdfs:label "Gjeldsgrad" ;
+    :harId "SF-GJELDSGRAD" .
+
+data:FaktorBetalingsanmerkninger a owl:NamedIndividual, :Søknadsfaktor ;
+    rdfs:label "Betalingsanmerkninger" ;
+    :harId "SF-BETANM" .
+
+#  Avgjørelsen
+
+data:Sak8817 a owl:NamedIndividual, :Avslag ;
+    rdfs:label "Sak 8817" ;
+    :harId "AV-8817" ;
+    :tattAutomatisk true ;
+    :gjelderLånesøker data:Kari ;                                      # kant 5
+    :tattAv data:ScoringsmodellV4 .                                    # kant 6
+
+#  Forklaringen og faktorutsagnene
+
+data:Forklaring8817a a owl:NamedIndividual, :Forklaring ;
+    rdfs:label "Forklaring 8817a" ;
+    :harId "FK-8817a" ;
+    :forklarer data:Sak8817 ;                                          # kant 7
+    :lagetMed data:MetodeAdditiv ;                                     # kant 8
+    :bestårAvFaktorutsagn data:UtsagnGjeldsgrad ,                      # kant 9
+                          data:UtsagnBetalingsanmerkninger .           # kant 10
+
+# Bidragsverdiene blir til sammen 1.00 (0.12 + 0.88).
+data:UtsagnGjeldsgrad a owl:NamedIndividual, :TaltFor ;
+    rdfs:label "Gjeldsgrad talte for" ;
+    :harId "FU-8817a-1" ;
+    :harBidragsverdi "0.12"^^xsd:decimal ;
+    :gjelderSøknadsfaktor data:FaktorGjeldsgrad ;                      # kant 11
+    :erDelAvForklaring data:Forklaring8817a .                          # kant 12
+
+data:UtsagnBetalingsanmerkninger a owl:NamedIndividual, :TaltMot ;
+    rdfs:label "Betalingsanmerkninger talte mot" ;
+    :harId "FU-8817a-2" ;
+    :harBidragsverdi "0.88"^^xsd:decimal ;
+    :gjelderSøknadsfaktor data:FaktorBetalingsanmerkninger ;           # kant 13
+    :erDelAvForklaring data:Forklaring8817a .                          # kant 14
+
+#  Kvalitetssjekken
+
+data:Vurdering8817a a owl:NamedIndividual, :Vurdering ;
+    rdfs:label "Vurdering av forklaring 8817a" ;
+    :harId "VU-8817a" ;
+    :harForståelighetstall "0.46"^^xsd:decimal ;
+    :vurdererForklaring data:Forklaring8817a ;                         # kant 15
+    :sendesTil data:Ola .                                              # kant 16

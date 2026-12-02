@@ -1,0 +1,121 @@
+# Deltagere: Karl Jonas Alfredsen, Jonas Lillo Stenberg, Iver Rannug Fossan. Gruppe 26.
+
+
+D.1 – Drafting the table structure
+
+Table: Person
+Column                  Data type       Key
+-------------------------------------------------------
+harId                   VARCHAR(50)     PRIMARY KEY
+navn                    VARCHAR(100)
+harNavn                 VARCHAR(100)
+personType              VARCHAR(30)
+
+
+Table: Scoringsmodell
+Column                  Data type       Key
+-------------------------------------------------------
+harId                   VARCHAR(50)     PRIMARY KEY
+navn                    VARCHAR(100)
+harVersjon              VARCHAR(20)
+modelltypeId            VARCHAR(50)     FOREIGN KEY
+
+FOREIGN KEY: modelltypeId references Modelltype(harId)
+
+
+Table: Modelltype
+Column                  Data type       Key
+-------------------------------------------------------
+harId                   VARCHAR(50)     PRIMARY KEY
+navn                    VARCHAR(100)
+modelltype              VARCHAR(30)
+
+
+Table: Avgjørelse
+Column                  Data type       Key
+-------------------------------------------------------
+harId                   VARCHAR(50)     PRIMARY KEY
+navn                    VARCHAR(100)
+tattAutomatisk          BOOLEAN
+avgjørelsestype         VARCHAR(30)
+lånesøkerId             VARCHAR(50)     FOREIGN KEY
+scoringsmodellId        VARCHAR(50)     FOREIGN KEY
+
+FOREIGN KEY: lånesøkerId references Person(harId)
+FOREIGN KEY: scoringsmodellId references Scoringsmodell(harId)
+
+
+Table: Forklaring
+Column                  Data type       Key
+-------------------------------------------------------
+harId                   VARCHAR(50)     PRIMARY KEY
+navn                    VARCHAR(100)
+avgjørelseId            VARCHAR(50)     FOREIGN KEY
+metodeId                VARCHAR(50)     FOREIGN KEY
+
+FOREIGN KEY: avgjørelseId references Avgjørelse(harId)
+FOREIGN KEY: metodeId references Forklaringsmetode(harId)
+
+
+Table: Forklaringsmetode
+Column                  Data type       Key
+-------------------------------------------------------
+harId                   VARCHAR(50)     PRIMARY KEY
+navn                    VARCHAR(100)
+metodeType              VARCHAR(30)
+
+
+Table: Søknadsfaktor
+Column                  Data type       Key
+-------------------------------------------------------
+harId                   VARCHAR(50)     PRIMARY KEY
+navn                    VARCHAR(100)
+
+
+Table: Faktorutsagn
+Column                  Data type       Key
+-------------------------------------------------------
+harId                   VARCHAR(50)     PRIMARY KEY
+navn                    VARCHAR(100)
+utsagnType              VARCHAR(30)
+harBidragsverdi         DECIMAL(4,2)
+forklaringId            VARCHAR(50)     FOREIGN KEY
+søknadsfaktorId         VARCHAR(50)     FOREIGN KEY
+
+FOREIGN KEY: forklaringId references Forklaring(harId)
+FOREIGN KEY: søknadsfaktorId references Søknadsfaktor(harId)
+
+
+Table: Vurdering
+Column                  Data type       Key
+-------------------------------------------------------
+harId                   VARCHAR(50)     PRIMARY KEY
+navn                    VARCHAR(100)
+harForståelighetstall   DECIMAL(4,2)
+forklaringId            VARCHAR(50)     FOREIGN KEY
+dataforskerId           VARCHAR(50)     FOREIGN KEY
+
+FOREIGN KEY: forklaringId references Forklaring(harId)
+FOREIGN KEY: dataforskerId references Person(harId)
+
+
+Table: MetodeModelltype
+Column                  Data type       Key
+-------------------------------------------------------
+metodeId                VARCHAR(50)     FOREIGN KEY
+modelltypeId            VARCHAR(50)     FOREIGN KEY
+
+PRIMARY KEY: (metodeId, modelltypeId)
+FOREIGN KEY: metodeId references Forklaringsmetode(harId)
+FOREIGN KEY: modelltypeId references Modelltype(harId)
+
+
+Table: MetodeSøknadsfaktor
+Column                  Data type       Key
+-------------------------------------------------------
+metodeId                VARCHAR(50)     FOREIGN KEY
+søknadsfaktorId         VARCHAR(50)     FOREIGN KEY
+
+PRIMARY KEY: (metodeId, søknadsfaktorId)
+FOREIGN KEY: metodeId references Forklaringsmetode(harId)
+FOREIGN KEY: søknadsfaktorId references Søknadsfaktor(harId)

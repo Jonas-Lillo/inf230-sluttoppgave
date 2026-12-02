@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INF230 referanse: TTL, RDFS og OWL</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+
+<p class="kicker">INF230 referanse 1</p>
+<h1>TTL, RDFS og OWL</h1>
+<p class="subtitle">Oppslagsark. Ment for utskrift og for skjermen ved siden av protégé.</p>
+
+<p class="meta">
+Følger notasjonen i <a href="https://home.bawue.de/~horsch/teaching/inf230/lecture/1-2_vevontologispr%C3%A5ket.pdf">INF230 seksjon 1.2</a>.
+Normativ kilde: <a href="https://www.w3.org/TR/turtle/">W3C RDF 1.1 Turtle</a> og
+<a href="https://www.w3.org/TR/rdf-schema/">RDF Schema 1.1</a>.
+Brukt av <a href="../lessons/0001-fra-norsk-til-rdfs.html">leksjon 1</a>.
+</p>
+
+<h2>Skjelettet i en TTL-fil</h2>
+
+<pre><code>@prefix rdf:  &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix owl:  &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix xs:   &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+@prefix skos: &lt;http://www.w3.org/2004/02/skos/core#&gt; .
+@prefix :     &lt;https://eksempel.no/inf230/mitt-domene#&gt; .
+@base         &lt;https://eksempel.no/inf230/data#&gt; .
+
+&lt;https://eksempel.no/inf230/mitt-domene&gt; a owl:Ontology .
+
+# TBoks under her, ABoks etterpå.</code></pre>
+
+<p>Emnet bruker <code>xs:</code> for XML Schema, ikke <code>xsd:</code>. Begge peker
+på samme navnerom. <code>@base</code> avgjør hva <code>&lt;Frank&gt;</code> uten
+prefiks løses opp til.</p>
+
+<h2>Tegnsetting</h2>
+
+<table>
+<thead><tr><th>Tegn</th><th>Virkning</th><th>Eksempel</th></tr></thead>
+<tbody>
+<tr><td><code>.</code></td><td>avslutter påstanden</td><td><code>:A rdfs:subClassOf :B .</code></td></tr>
+<tr><td><code>;</code></td><td>beholder subjektet</td><td><code>:p rdfs:domain :A ; rdfs:range :B .</code></td></tr>
+<tr><td><code>,</code></td><td>beholder subjekt og predikat</td><td><code>:A rdfs:subClassOf :B , :C .</code></td></tr>
+<tr><td><code>a</code></td><td>snarvei for <code>rdf:type</code></td><td><code>:A a owl:Class .</code></td></tr>
+<tr><td><code>#</code></td><td>kommentar ut linja</td><td><code># dette leses ikke</code></td></tr>
+<tr><td><code>[ ]</code></td><td>blank node, individ uten IRI</td><td><code>:Frank :jobberHos [ :o_number 32 ] .</code></td></tr>
+</tbody>
+</table>
+
+<h2>Typing av ressurser</h2>
+
+<table>
+<thead><tr><th>Type</th><th>Brukes til</th><th>Objektet er</th></tr></thead>
+<tbody>
+<tr><td><code>owl:Class</code></td><td>omgrep, altså kategorier av ting</td><td>ikke aktuelt</td></tr>
+<tr><td><code>owl:ObjectProperty</code></td><td>forholdstype mellom to individ</td><td>et annet individ</td></tr>
+<tr><td><code>owl:DatatypeProperty</code></td><td>elementær egenskap</td><td>tall, tekst eller dato</td></tr>
+<tr><td><code>owl:NamedIndividual</code></td><td>konkret individ i ABoksen</td><td>ikke aktuelt</td></tr>
+</tbody>
+</table>
+
+<h2>RDFS: de fire predikatene</h2>
+
+<table>
+<thead><tr><th>Predikat</th><th>Formelt</th><th>Utløses av</th></tr></thead>
+<tbody>
+<tr><td><code>rdfs:subClassOf</code></td><td>A er delmengde av B</td><td>er en type, er en slags</td></tr>
+<tr><td><code>rdfs:subPropertyOf</code></td><td>P er delmengde av Q</td><td>er mer spesifikk enn, innebærer</td></tr>
+<tr><td><code>rdfs:domain</code></td><td>subjektet tilhører klassen</td><td>det er X som gjør dette</td></tr>
+<tr><td><code>rdfs:range</code></td><td>objektet tilhører klassen</td><td>det som blir pekt på er Y</td></tr>
+</tbody>
+</table>
+
+<p>Alle fire er slutningsregler, ikke skranker. Bryter dataene mot dem, konkluderer
+resonnereren heller enn å klage. Skranker får du først med SHACL, eller i OWL
+gjennom <code>owl:disjointWith</code> og funksjonelle egenskaper.</p>
+
+<pre><code>:Togtur a owl:Class ;
+    rdfs:subClassOf :Tjeneste .
+
+:gjoerBrukAv a owl:ObjectProperty ;
+    rdfs:domain :Tjeneste ;
+    rdfs:range  :Driftsutstyr .
+
+:kjoeresAv a owl:ObjectProperty ;
+    rdfs:subPropertyOf :gjoerBrukAv .
+
+:antallVogner a owl:DatatypeProperty ;
+    rdfs:domain :Tog ;
+    rdfs:range  xs:integer .</code></pre>
+
+<h2>Verdier og datatyper</h2>
+
+<table>
+<thead><tr><th>Skrivemåte</th><th>Betydning</th></tr></thead>
+<tbody>
+<tr><td><code>"Frank Olsen"</code></td><td>tekst uten språkmerking</td></tr>
+<tr><td><code>"Frank Olsen"@nb</code></td><td>tekst merket som bokmål</td></tr>
+<tr><td><code>8</code></td><td>heltall, tolkes som <code>xs:integer</code></td></tr>
+<tr><td><code>"2026-09-16T09:54:00"^^xs:dateTime</code></td><td>tidspunkt med dato</td></tr>
+<tr><td><code>"P1DT2H"^^xs:duration</code></td><td>varighet</td></tr>
+<tr><td><code>true</code></td><td>sannhetsverdi, <code>xs:boolean</code></td></tr>
+</tbody>
+</table>
+
+<h2>OWL utover RDFS</h2>
+
+<p>Disse trengs fra oppgave A.4 og problem 1.3 og utover.</p>
+
+<table>
+<thead><tr><th>Konstruksjon</th><th>Sier at</th></tr></thead>
+<tbody>
+<tr><td><code>owl:inverseOf</code></td><td>P og Q er samme forhold sett fra hver sin side</td></tr>
+<tr><td><code>owl:disjointWith</code></td><td>ingenting kan tilhøre begge klassene</td></tr>
+<tr><td><code>owl:equivalentClass</code></td><td>klassene har nøyaktig de samme medlemmene</td></tr>
+<tr><td><code>owl:FunctionalProperty</code></td><td>hvert subjekt har høyst én verdi</td></tr>
+<tr><td><code>owl:InverseFunctionalProperty</code></td><td>verdien peker ut subjektet entydig, som en nøkkel</td></tr>
+<tr><td><code>owl:someValuesFrom</code></td><td>eksistensiell: minst én verdi fra klassen</td></tr>
+<tr><td><code>owl:allValuesFrom</code></td><td>universell: alle verdier er fra klassen</td></tr>
+<tr><td><code>owl:minCardinality</code></td><td>minst så mange verdier</td></tr>
+<tr><td><code>owl:intersectionOf</code></td><td>snittet av flere klasser</td></tr>
+</tbody>
+</table>
+
+<p>En restriksjon er selv en anonym klasse. Mønsteret er alltid det samme.</p>
+
+<pre><code># Hver togtur kjøres av minst ett tog.
+:Togtur rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty :kjoeresAv ;
+    owl:someValuesFrom :Tog
+] .
+
+# Employer er nøyaktig de tingene som har minst én ansatt.
+:Employer owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty :hasEmployee ;
+    owl:someValuesFrom owl:Thing
+] .
+
+# Kjører og kjøres av er to sider av samme sak.
+:kjoerer owl:inverseOf :kjoeresAv .</code></pre>
+
+<p>Merk forskjellen på <code>rdfs:subClassOf</code> og <code>owl:equivalentClass</code>
+foran en restriksjon. Den første sier at alle medlemmer oppfyller kravet. Den andre
+sier i tillegg at alt som oppfyller kravet er medlem, og det er den som lar
+resonnereren klassifisere individ inn i klassen av seg selv.</p>
+
+<h2>Definisjoner med SKOS</h2>
+
+<pre><code>:Togtur skos:definition "Tjeneste som består i at et tog kjører
+    en fastsatt rute mellom to togstasjoner til oppgitte tider."@nb .</code></pre>
+
+<p>En aristotelisk genus-differentia-definisjon oppgir først den nærmeste
+overklassen, genus proximus, og deretter det som skiller begrepet fra søsknene sine.
+Her er genus "tjeneste" og differentia er resten. Legg alltid genus proximus inn i
+ontologien som en faktisk superklasse i tillegg til å nevne den i teksten.</p>
+
+<h2>Vanlige feil</h2>
+
+<table>
+<thead><tr><th>Symptom</th><th>Årsak</th></tr></thead>
+<tbody>
+<tr><td>protégé nekter å åpne fila</td><td>manglende punktum, eller <code>;</code> der det skulle vært <code>.</code></td></tr>
+<tr><td>et ukjent prefiks</td><td><code>@prefix</code>-linja mangler, eller mangler punktum til slutt</td></tr>
+<tr><td>klassen er tom etter resonnering</td><td><code>rdfs:subClassOf</code> brukt der <code>owl:equivalentClass</code> trengs</td></tr>
+<tr><td>alt havner i samme klasse</td><td><code>rdfs:domain</code> satt for vidt, og slutningen sprer seg</td></tr>
+<tr><td>ingen feil selv om dataene er gale</td><td>åpenverdsprinsippet. RDFS og OWL slutter, de sperrer ikke</td></tr>
+<tr><td>æ, ø eller å i en IRI gir rar oppførsel</td><td>skriv om til ae, oe og aa</td></tr>
+</tbody>
+</table>
+
+<h2>Termer på tre språk</h2>
+
+<p>Underviser skriver nynorsk. Kolonnen i midten er den du møter i forelesning.</p>
+
+<table>
+<thead><tr><th>Bokmål</th><th>Nynorsk (underviser)</th><th>Engelsk</th></tr></thead>
+<tbody>
+<tr><td>forhold</td><td>forhold</td><td>relationship</td></tr>
+<tr><td>forholdstype</td><td>forholdstype</td><td>relationship type, object property</td></tr>
+<tr><td>begrep, klasse</td><td>omgrep, klasse</td><td>concept, class</td></tr>
+<tr><td>kodomene</td><td>kodomene</td><td>range</td></tr>
+<tr><td>kunnskapsgraf</td><td>kunnskapsgraf, ABoks</td><td>knowledge graph, ABox</td></tr>
+<tr><td>ontologi</td><td>ontologi, TBoks</td><td>ontology, TBox</td></tr>
+<tr><td>åpenverdensprinsipp</td><td>openverdsprinsipp</td><td>open-world assumption</td></tr>
+<tr><td>lukket verden</td><td>lukka verd</td><td>closed world</td></tr>
+<tr><td>ikke-unike navn</td><td>ikkje-unike namn</td><td>non-unique-name assumption</td></tr>
+<tr><td>kompetansespørsmål</td><td>kompetansespørsmål</td><td>competency question</td></tr>
+<tr><td>ekstensjon</td><td>ekstensjon</td><td>extension</td></tr>
+<tr><td>intensjon</td><td>intensjon</td><td>intension</td></tr>
+<tr><td>grunnleggende ontologi</td><td>grunnleggjande ontologi</td><td>foundational ontology</td></tr>
+</tbody>
+</table>
+
+<p class="cite">Hentet fra undervisers egne glossarer:
+<a href="https://home.bawue.de/~horsch/pdt/term/logikk-nn.html">logikk og semantikk</a>,
+<a href="https://home.bawue.de/~horsch/pdt/term/databasar-nn.html">relasjonsdatabasar</a>,
+<a href="https://home.bawue.de/~horsch/pdt/term/datahandtering-nn.html">datahandtering</a>.
+Disse er kanoniske i emnet. Ved uenighet gjelder de, ikke dette arket.</p>
+
+<p class="ask">Mangler det noe her du stadig må slå opp? Si fra, så legger jeg det inn.</p>
+
+</body>
+</html>

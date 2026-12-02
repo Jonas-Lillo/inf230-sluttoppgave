@@ -1,0 +1,62 @@
+# INF230 worksheet B, group 26
+# The six competency questions from B.1 as SPARQL, run against the illustrative
+# ABox in explanation-g26.ttl. Not required by the worksheet; included as a
+# check that the ontology in fact answers the requirements.
+#
+# Note on direction: hasExplanation is declared owl:inverseOf explains, but an
+# inverse is only available after a reasoner has materialised it. These queries
+# traverse the asserted direction instead, so they hold on the raw graph too.
+
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xs:   <http://www.w3.org/2001/XMLSchema#>
+PREFIX xpl:  <https://w3id.org/inf230/2026/g26/explanation#>
+
+## CQ1 (Ada) -- which methods apply to a given model, and of which kind?
+SELECT ?method ?kind WHERE {
+  ?method xpl:applicableTo xpl:thermoNet-v3 ;
+          rdf:type ?kind .
+  VALUES ?kind { xpl:IntrinsicExplanationMethod xpl:PostHocExplanationMethod }
+}
+
+## CQ2 (Ada) -- which qualities were assessed for an explanation, and how?
+SELECT ?explanation ?quality ?assessmentKind ?adequate WHERE {
+  ?explanation xpl:hasAssessmentReport ?report .
+  ?report xpl:assessesQuality ?q ; xpl:deemedAdequate ?adequate .
+  ?q rdf:type ?quality .
+  OPTIONAL { ?assessment xpl:documentedBy ?report ; rdf:type ?assessmentKind }
+}
+
+## CQ3 (Bjorn) -- which explanation covers a given output, and what is salient?
+SELECT ?explanation ?featureName WHERE {
+  ?explanation xpl:explains xpl:output-0042 .
+  ?explanation xpl:identifiesSalientFeature ?feature .
+  ?feature xpl:featureName ?featureName .
+}
+
+## CQ4 (Bjorn) -- which explanations of an output suit my level of knowledge?
+SELECT ?explanation ?level WHERE {
+  ?explanation xpl:explains xpl:output-0042 .
+  ?explanation xpl:requiredExpertiseLevel ?level .
+  FILTER(?level IN ("lay", "practitioner"))
+}
+
+## CQ5 (Carla) -- who answers for an explanation, and when was it issued?
+SELECT ?explanation ?agent ?issued WHERE {
+  ?explanation xpl:accountableAgent ?agent ;
+               xpl:generatedAt ?issued .
+}
+
+## CQ6 (Carla) -- high risk decisions with no adequately assessed explanation.
+## Negative question. Not answerable by entailment under the open world
+## assumption; answerable here because SPARQL treats the graph as complete.
+SELECT ?decision WHERE {
+  ?decision rdf:type xpl:SystemDecision ;
+            xpl:riskClass "high" .
+  FILTER NOT EXISTS {
+    ?decision xpl:informedBy ?output .
+    ?explanation xpl:explains ?output ;
+                 xpl:hasAssessmentReport ?report .
+    ?report xpl:deemedAdequate true .
+  }
+}

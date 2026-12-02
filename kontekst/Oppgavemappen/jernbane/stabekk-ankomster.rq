@@ -1,0 +1,9 @@
+PREFIX : <http://example.org/jernbane#>
+
+SELECT ?time ?coaches
+WHERE {
+    ?togtur :endestasjon :Stabekk ;
+            :ankomsttid ?time ;
+            :kjøresAv ?tog .
+    ?tog :antallVogner ?coaches .
+}

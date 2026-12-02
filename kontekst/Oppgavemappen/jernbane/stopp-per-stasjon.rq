@@ -1,0 +1,12 @@
+PREFIX : <http://example.org/jernbane#>
+
+# Kompetansespørsmål: På hvilke tidspunkter stopper tog på en gitt
+# togstasjon (her: Ås), og hva er endepunktene til de togturene?
+SELECT ?tid ?start ?slutt
+WHERE {
+    ?stopp :stoppStasjon :Ås ;
+           :stopptid ?tid .
+    ?togtur :harStopp ?stopp ;
+            :startstasjon ?start ;
+            :endestasjon ?slutt .
+}

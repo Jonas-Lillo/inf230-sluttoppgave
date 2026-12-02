@@ -1,0 +1,23 @@
+Nivå 1,Nivå 2,Nivå 3,Kommentar
+Aktør,,,noen eller noe som gjør en handling
+Aktør,Person,,menneske
+Aktør,Person,Lånesøker,hun som søkte og får svaret
+Aktør,Person,Dataforsker,han som fikser dårlige forklaringer
+Opplysning,,,noe som lagres
+Opplysning,Avgjørelse,,svaret på søknaden
+Opplysning,Avgjørelse,Godkjent,hun fikk lånet
+Opplysning,Avgjørelse,Avslag,hun fikk det ikke
+Opplysning,Forklaringslinje,,én linje i forklaringen med ett navn og ett tall
+Opplysning,Forklaringslinje,Talte for,faktoren dro mot ja
+Opplysning,Forklaringslinje,Talte mot,faktoren dro mot nei
+Opplysning,Metode,,oppskriften som lager forklaringen
+Opplysning,Metode,Ser inn i modellen,leser modellen direkte
+Opplysning,Metode,Tester utenfra,prøver seg fram uten å åpne modellen
+Opplysning,Modelltype,,hva slags modell det er
+Opplysning,Modelltype,Åpen modell,man kan se hvordan den tenker
+Opplysning,Modelltype,Lukket modell,man kan ikke se det
+Opplysning,Forklaring,,hele svaret søker får
+Opplysning,Faktor,,en ting som teller med som gjeldsgrad
+Opplysning,Kvalitetssjekk,,er forklaringen god nok å vise
+Program,,,det som kjører
+Program,Modell,,programmet som tar avgjørelsen

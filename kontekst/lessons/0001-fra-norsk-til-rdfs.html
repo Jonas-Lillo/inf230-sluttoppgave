@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INF230 leksjon 1: Fra norsk setning til RDFS</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+
+<p class="kicker">INF230 leksjon 1</p>
+<h1>Fra norsk setning til RDFS</h1>
+<p class="subtitle">Fire predikater dekker hele TBoksen i oppgave A.1. Denne leksjonen
+gjør at du kan skrive den uten oppslag.</p>
+
+<p class="meta">
+Omtrent 20 minutter. 6 minutter lesing, resten skriving.
+Knyttet til <a href="https://home.bawue.de/~horsch/teaching/inf230/lab/inf230-oppgaave-A-nb.html">oppgave A</a>,
+frist onsdag 16. september kl. 8.00.
+Referanse: <a href="../reference/0001-ttl-rdfs-syntaks.html">TTL- og RDFS-syntaks</a>.
+</p>
+
+<div class="goal">
+<p><strong>Målet.</strong> Når du er ferdig, har du skrevet en komplett TTL-fil for
+TBoksen i oppgave A.1 og fått den til å passere en automatisk sjekk. Det er den ene
+fila som A.2 til A.7 bygger videre på, så den er verdt å få riktig først.</p>
+</div>
+
+<section class="step">
+<h2>Alt er tripler</h2>
+
+<p class="note">Underviser definerer <em>forhold</em> som "elementært fakt om to
+konkrete individ", og påpeker at forhold på semantisk vev alltid er binære.
+Se <a href="https://home.bawue.de/~horsch/pdt/term/logikk-nn.html">glossaret for
+logikk</a>.</p>
+
+<p>En kunnskapsbase inneholder bare én slags påstand: subjekt, predikat, objekt.
+Ingenting annet. En trippel skrives i TTL som tre ledd og et punktum.</p>
+
+<pre><code>:Togtur  rdfs:subClassOf  :Tjeneste .</code></pre>
+
+<p>Les den høyt som en setning: Togtur er en subklasse av Tjeneste. Subjektet står
+først, predikatet i midten, objektet sist. Punktumet avslutter påstanden, og det
+må stå der. Dette er den vanligste grunnen til at protégé nekter å åpne en fil.</p>
+
+<p>Kunnskapsbasen din består av to deler, og oppgave A ber om begge i samme fil.
+TBoksen sier hva slags ting som finnes. ABoksen sier hvilke konkrete ting som
+faktisk er der. Leksjon 1 handler bare om TBoksen.</p>
+
+<table>
+<thead><tr><th>Del</th><th>Innhold</th><th>Eksempel</th></tr></thead>
+<tbody>
+<tr><td>TBoks (ontologi)</td><td>klasser og forholdstyper, altså universalier</td><td><code>:Togtur rdfs:subClassOf :Tjeneste .</code></td></tr>
+<tr><td>ABoks (kunnskapsgraf)</td><td>individ og forhold, altså partikularier</td><td><code>:tur9021 a :Togtur .</code></td></tr>
+</tbody>
+</table>
+<p class="cite">Definisjonen står på slide 16 i
+<a href="https://home.bawue.de/~horsch/teaching/inf230/lecture/1-2_vevontologispr%C3%A5ket.pdf">seksjon 1.2</a>:
+en kunnskapsbase er paret K = (T, A).</p>
+</section>
+
+<section class="step">
+<h2>Tre tegn sparer deg for mye skriving</h2>
+
+<p>En TTL-fil begynner med prefiksene. De gjør at du kan skrive <code>rdfs:domain</code>
+i stedet for hele IRI-en.</p>
+
+<pre><code>@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix owl:  &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix xs:   &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+@prefix :     &lt;https://example.org/inf230/jernbane#&gt; .</code></pre>
+
+<p class="note">Emnet bruker <code>xs:</code> for XML Schema, ikke <code>xsd:</code>.
+Se slide 13 i seksjon 1.2 og oppgave A.2. Begge er lovlige, men hold deg til
+undervisers variant i det du leverer.</p>
+
+<p>Det tomme prefikset <code>:</code> er ditt eget navnerom. Alt du finner på selv
+havner der. Så kommer tre tegn som styrer resten av fila.</p>
+
+<table>
+<thead><tr><th>Tegn</th><th>Betydning</th><th>Leses som</th></tr></thead>
+<tbody>
+<tr><td><code>.</code></td><td>slutt på påstanden</td><td>nytt subjekt kommer</td></tr>
+<tr><td><code>;</code></td><td>behold subjektet, bytt predikat</td><td>og den har også</td></tr>
+<tr><td><code>,</code></td><td>behold subjekt og predikat</td><td>og også</td></tr>
+</tbody>
+</table>
+
+<p>Disse tre skriver nøyaktig det samme:</p>
+
+<pre><code>:gjoerBrukAv a owl:ObjectProperty .
+:gjoerBrukAv rdfs:domain :Tjeneste .
+:gjoerBrukAv rdfs:range :Driftsutstyr .
+
+:gjoerBrukAv a owl:ObjectProperty ;
+    rdfs:domain :Tjeneste ;
+    rdfs:range :Driftsutstyr .</code></pre>
+
+<p>Den nederste formen er den du vil bruke. Legg merke til at bare den siste linja
+har punktum. <code>a</code> er en snarvei for <code>rdf:type</code>, og betyr
+"er et eksemplar av".</p>
+</section>
+
+<section class="step">
+<h2>De fire predikatene</h2>
+
+<p>RDFS gir deg fire predikater. De dekker alt oppgave A.1 ber om.</p>
+
+<table>
+<thead><tr><th>Predikat</th><th>Sier at</th><th>Norsk setning som utløser det</th></tr></thead>
+<tbody>
+<tr><td><code>rdfs:subClassOf</code></td><td>hver forekomst av A er også en B</td><td>Togturer er en type tjeneste</td></tr>
+<tr><td><code>rdfs:subPropertyOf</code></td><td>hvert forhold av type P er også et Q</td><td>Kjøres av er mer spesifikk enn gjør bruk av</td></tr>
+<tr><td><code>rdfs:domain</code></td><td>subjektet i forholdet tilhører klassen</td><td>Det er tjenester som gjør bruk av noe</td></tr>
+<tr><td><code>rdfs:range</code></td><td>objektet i forholdet tilhører klassen</td><td>Det er driftsutstyr som blir brukt</td></tr>
+</tbody>
+</table>
+
+<p class="note">Underviser sier <em>kodomene</em> der W3C sier range. Samme sak.
+Domenet er subjektsiden, kodomenet er objektsiden.</p>
+
+<p>Hver ressurs du innfører bør også få en type. Klasser er
+<code>owl:Class</code>. Forholdstyper mellom to individ er
+<code>owl:ObjectProperty</code>. Forholdstyper som peker på en ren verdi, som et
+tall eller et tidspunkt, er <code>owl:DatatypeProperty</code>.</p>
+
+<pre><code>:Tjeneste a owl:Class .
+:gjoerBrukAv a owl:ObjectProperty .
+:antallVogner a owl:DatatypeProperty ;
+    rdfs:range xs:integer .</code></pre>
+
+<p>Skillet mellom de to siste avgjøres av objektet. Peker forholdet på en annen
+ting i grafen, er det en ObjectProperty. Peker det på et tall, en dato eller en
+tekst, er det en DatatypeProperty.</p>
+</section>
+
+<section class="step">
+<h2>Kjenn igjen predikatet</h2>
+
+<p>Seks setninger. Velg predikatet eller typen som uttrykker den. Du får svar
+med én gang. <span data-quiz-tally class="quiz-score"></span></p>
+
+<div id="q1"></div>
+<div id="q2"></div>
+<div id="q3"></div>
+<div id="q4"></div>
+<div id="q5"></div>
+<div id="q6"></div>
+</section>
+
+<section class="step">
+<h2>Skriv fila</h2>
+
+<p>Dette er oppgave A.1, ordrett. Prefiksene er fylt ut for deg. Skriv TBoksen
+under dem, og trykk Sjekk. Sjekken leser TTL omtrent som protégé gjør, så en
+syntaksfeil stopper den på samme måte.</p>
+
+<p>Bruk nøyaktig disse navnene, ellers finner ikke sjekken dem igjen:
+<code>Tjeneste</code>, <code>Driftsutstyr</code>, <code>Togtur</code>,
+<code>Tog</code>, <code>Togstasjon</code>, <code>gjoerBrukAv</code>,
+<code>kjoeresAv</code>, <code>startstasjon</code>, <code>endestasjon</code>.</p>
+
+<p class="note">I den ekte leveringen velger gruppa navnene selv. Unngå æ, ø og å
+i IRI-er. De er lovlige, men flere verktøy snubler i dem. Skriv om til oe, ae og aa.</p>
+
+<blockquote>
+<p>Tjenester kan gjøre bruk av driftsutstyr. Dersom en tjeneste kjøres av noe
+driftsutstyr, så innebærer dette at den gjør bruk av det. Togturer er en type
+tjeneste, og tog er en type driftsutstyr. Start- og endestasjonen til en togtur
+må være togstasjoner.</p>
+</blockquote>
+
+<div id="ttl1"></div>
+
+<p>Når alle ti står som OK: lagre teksten som <code>oppgave-a.ttl</code> og åpne
+den i protégé. Åpner den uten feilmelding, har du oppfylt kriteriet oppgaven
+stiller for A.1.</p>
+</section>
+
+<section class="step">
+<h2>Én ting til, og den kommer på kollokviet</h2>
+
+<p><code>rdfs:domain</code> er ikke en sperre. Den er en slutningsregel.</p>
+
+<p>Skriver du at domenet til <code>gjoerBrukAv</code> er <code>:Tjeneste</code>,
+og legger inn at en tilfeldig sau gjør bruk av noe, så protesterer ikke
+resonnereren. Den konkluderer at sauen er en tjeneste. Semantisk vev bygger på
+åpenverdsprinsippet, så mangel på informasjon er ikke det samme som en feil.</p>
+
+<p class="note">Underviser definerer åpenverdsprinsippet i
+<a href="https://home.bawue.de/~horsch/pdt/term/databasar-nn.html">glossaret for
+relasjonsdatabasar</a>: ved evaluering av spørjingar er det underforstått at
+den tilgjengelige informasjonen kan være ufullstendig. Relasjonsdatabaser gjør
+det motsatte.</p>
+
+<p>Det er nettopp dette problem 1.4 i
+<a href="https://home.bawue.de/~horsch/teaching/inf230/lab/inf230-problem-1.html">problemliste 1</a>
+ber deg vise, når den skiller mellom virkelige og tilsynelatende regelbrudd.
+Har du dette klart før 1. oktober, ligger du foran.</p>
+</section>
+
+<section class="step">
+<h2>Hent det fram igjen</h2>
+
+<p>Prøv å svare fra hukommelsen før du åpner kortet. At det kjennes tregt er
+poenget.</p>
+
+<div id="r1"></div>
+<div id="r2"></div>
+<div id="r3"></div>
+<div id="r4"></div>
+</section>
+
+<div class="source">
+<h3>Primærkilden</h3>
+<p>Se undervisers egen video til seksjon 1.2, vevontologispråket:
+<a href="https://www.youtube.com/watch?v=JpK70fW9CCQ&amp;list=PLTFInVDSaWkY">YouTube</a>,
+med <a href="https://home.bawue.de/~horsch/teaching/inf230/lecture/1-2_vevontologispr%C3%A5ket.pdf">slidene ved siden av</a>.
+Slide 13 er malen du nettopp brukte, slide 14 er ER-diagrammet problemliste 1 bygger på.
+Dette er den kilden som faktisk avgjør hva som blir vurdert.</p>
+<p>Vil du ha det normative: <a href="https://www.w3.org/TR/rdf-schema/">W3C RDF Schema 1.1</a>,
+avsnitt 2.1 til 3.4. Kort og presist.</p>
+</div>
+
+<h2>Neste</h2>
+<p>Leksjon 2 tar ABoksen og SPARQL, altså oppgave A.2 og A.3. Den bygger direkte
+på fila du nettopp skrev. Oppgave B har frist 30. september.</p>
+
+<p class="ask">Spør meg. Jeg er læreren din her. Står du fast i protégé, skjønner
+du ikke hvorfor resonnereren gjør som den gjør, eller vil du ha en setning
+oversatt til OWL, så si fra. Det er raskere enn å lete.</p>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/ttl-check.js"></script>
+<script>
+Quiz.mount(document.getElementById("q1"), {
+  question: "Togturer er en type tjeneste.",
+  options: ["rdfs:subClassOf", "rdfs:subPropertyOf", "rdfs:domain", "rdfs:range"],
+  correct: 0,
+  why: {
+    0: "Togtur og Tjeneste er begge klasser, og hver togtur er en tjeneste.",
+    1: "subPropertyOf gjelder mellom to forholdstyper, ikke mellom to klasser.",
+    2: "domain sier noe om subjektsiden av en forholdstype. Her er det ingen forholdstype.",
+    3: "range sier noe om objektsiden av en forholdstype. Her er det ingen forholdstype."
+  }
+});
+Quiz.mount(document.getElementById("q2"), {
+  question: "Forholdstypen gjoerBrukAv har tjeneste som domene.",
+  options: ["rdfs:subClassOf", "rdfs:subPropertyOf", "rdfs:domain", "rdfs:range"],
+  correct: 2,
+  why: {
+    0: "subClassOf knytter to klasser sammen. Her sies noe om en forholdstype.",
+    1: "subPropertyOf ville sagt at gjoerBrukAv er spesialtilfelle av noe annet.",
+    2: "Domenet er subjektsiden. Det som gjør bruk av noe, er en tjeneste.",
+    3: "range ville sagt hva objektet er, altså det som blir brukt."
+  }
+});
+Quiz.mount(document.getElementById("q3"), {
+  question: "Kjoeres av likner på, men er mer spesifikk enn gjoer bruk av.",
+  options: ["rdfs:subClassOf", "rdfs:subPropertyOf", "rdfs:domain", "rdfs:range"],
+  correct: 1,
+  why: {
+    0: "subClassOf gjelder klasser. Begge leddene her er forholdstyper.",
+    1: "Hvert kjoeresAv-forhold er også et gjoerBrukAv-forhold. Det er subPropertyOf.",
+    2: "domain sier hvilken klasse subjektet tilhører, ikke hvordan to forhold henger sammen.",
+    3: "range sier hvilken klasse objektet tilhører, ikke hvordan to forhold henger sammen."
+  }
+});
+Quiz.mount(document.getElementById("q4"), {
+  question: "Endestasjonen til en togtur må være en togstasjon.",
+  options: ["rdfs:subClassOf", "rdfs:subPropertyOf", "rdfs:domain", "rdfs:range"],
+  correct: 3,
+  why: {
+    0: "Togtur og Togstasjon er begge klasser, men den ene er ikke en type av den andre.",
+    1: "Her er det bare én forholdstype inne i bildet, nemlig endestasjon.",
+    2: "domain ville sagt at subjektet er en togtur. Det stemmer også, men spørsmålet gjelder stasjonen.",
+    3: "Stasjonen står som objekt i forholdet, og objektsiden er range."
+  }
+});
+Quiz.mount(document.getElementById("q5"), {
+  question: "Toget som kjoerer turen har åtte vogner. Hva er antallVogner?",
+  options: ["owl:Class", "owl:ObjectProperty", "owl:DatatypeProperty", "owl:Restriction"],
+  correct: 2,
+  why: {
+    0: "En klasse er en kategori av ting. antallVogner er en egenskap, ikke en kategori.",
+    1: "ObjectProperty peker på et annet individ i grafen. Åtte er et tall.",
+    2: "Objektet er et rent tall, så dette er en DatatypeProperty med range xs:integer.",
+    3: "Restriction hører til OWL-regler om klasser, og kommer i oppgave A.4."
+  }
+});
+Quiz.mount(document.getElementById("q6"), {
+  question: "Domenet til gjoerBrukAv er Tjeneste. Du legger inn at en sau gjoer bruk av noe. Hva gjør resonnereren?",
+  options: [
+    "Den melder fra om et regelbrudd i grafen",
+    "Den konkluderer at sauen er en tjeneste",
+    "Den ignorerer påstanden om den sauen",
+    "Den ber deg oppgi klassen til sauen"
+  ],
+  correct: 1,
+  why: {
+    0: "RDFS har ingen sperrer. Skranker kommer først med SHACL, senere i emnet.",
+    1: "domain er en slutningsregel. Mangler informasjon, fyller resonnereren den inn.",
+    2: "Ingenting blir ignorert. Alle tripler teller med i slutningene.",
+    3: "Åpenverdsprinsippet betyr at ufullstendig informasjon er helt normalt."
+  }
+});
+
+Recall.mount(document.getElementById("r1"), {
+  prompt: "Hva er de tre leddene i en trippel, i rekkefølge?",
+  answer: "Subjekt, predikat, objekt. Alltid binært på semantisk vev."
+});
+Recall.mount(document.getElementById("r2"), {
+  prompt: "Hva gjør semikolon i TTL, og hva gjør komma?",
+  answer: "Semikolon beholder subjektet og bytter predikat. Komma beholder både subjekt og predikat, og legger til et objekt til."
+});
+Recall.mount(document.getElementById("r3"), {
+  prompt: "Hva består en kunnskapsbase K av?",
+  answer: "K = (T, A). TBoksen er ontologien med universaliene. ABoksen er kunnskapsgrafen med individene."
+});
+Recall.mount(document.getElementById("r4"), {
+  prompt: "Hvilken side av forholdet beskriver rdfs:domain?",
+  answer: "Subjektsiden. rdfs:range beskriver objektsiden, og underviser kaller den kodomenet."
+});
+
+TtlCheck.mount(document.getElementById("ttl1"), {
+  start: "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix owl:  <http://www.w3.org/2002/07/owl#> .\n@prefix xs:   <http://www.w3.org/2001/XMLSchema#> .\n@prefix :     <https://example.org/inf230/jernbane#> .\n\n# TBoks: skriv under her.\n\n",
+  checks: [
+    { want: [":Togtur", "a", "owl:Class"], why: "Togtur er typet som owl:Class", hint: "Hver klasse du innfører bør få en egen type: :Togtur a owl:Class ." },
+    { want: [":Togtur", "rdfs:subClassOf", ":Tjeneste"], why: "Togtur er en subklasse av Tjeneste", hint: "Togturer er en type tjeneste." },
+    { want: [":Tog", "rdfs:subClassOf", ":Driftsutstyr"], why: "Tog er en subklasse av Driftsutstyr", hint: "Tog er en type driftsutstyr." },
+    { want: [":gjoerBrukAv", "a", "owl:ObjectProperty"], why: "gjoerBrukAv er typet som owl:ObjectProperty", hint: "Forholdstyper mellom to individ er ObjectProperty." },
+    { want: [":gjoerBrukAv", "rdfs:domain", ":Tjeneste"], why: "gjoerBrukAv har Tjeneste som domene", hint: "Det er tjenesten som gjør bruk av noe, altså subjektsiden." },
+    { want: [":gjoerBrukAv", "rdfs:range", ":Driftsutstyr"], why: "gjoerBrukAv har Driftsutstyr som kodomene", hint: "Det er driftsutstyret som blir brukt, altså objektsiden." },
+    { want: [":kjoeresAv", "rdfs:subPropertyOf", ":gjoerBrukAv"], why: "kjoeresAv er en underforholdstype av gjoerBrukAv", hint: "Kjøres av er mer spesifikk enn gjør bruk av." },
+    { want: [":startstasjon", "rdfs:domain", ":Togtur"], why: "startstasjon har Togtur som domene", hint: "Det er togturen som har en startstasjon." },
+    { want: [":startstasjon", "rdfs:range", ":Togstasjon"], why: "startstasjon har Togstasjon som kodomene", hint: "Startstasjonen må være en togstasjon." },
+    { want: [":endestasjon", "rdfs:range", ":Togstasjon"], why: "endestasjon har Togstasjon som kodomene", hint: "Endestasjonen må også være en togstasjon." }
+  ]
+});
+</script>
+</body>
+</html>

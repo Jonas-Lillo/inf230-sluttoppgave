@@ -1,0 +1,72 @@
+# INF230 oppgave B, gruppe 26
+# Dei seks kompetansespørsmåla frå B.1, skrivne som SPARQL og køyrde mot
+# ABoksen i kredittforklaring-g26.ttl. Oppgåva krev ikkje dette. Det er teke med
+# som kontroll av at ontologien faktisk svarer på krava.
+#
+# Merk om retning: hasExplanation er berre deklarert som owl:inverseOf explains,
+# og ein invers er først tilgjengeleg etter at ein resonnerar har materialisert
+# han. Spørjingane går difor den asserterte vegen og held på den rå grafen òg.
+
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xs:   <http://www.w3.org/2001/XMLSchema#>
+PREFIX cx:   <https://w3id.org/inf230/2026/g26/credit-explanation#>
+
+## CQ1 (lanesoker) Hvilke faktorer bidro mest til beslutningen om soknaden min?
+SELECT ?factor ?direction ?weight WHERE {
+  ?explanation cx:explains cx:decision-8817 ;
+               cx:hasFactorStatement ?stmt .
+  ?stmt cx:concernsFactor ?f ; cx:contributionWeight ?weight ; rdf:type ?direction .
+  ?f cx:factorName ?factor .
+  FILTER(?direction IN (cx:PositiveContribution, cx:NegativeContribution))
+} ORDER BY DESC(?weight)
+
+## CQ2 (lanesoker) Hvilke endringer i soknaden min ville gitt et annet utfall?
+SELECT ?factor ?requiredValue ?outcome WHERE {
+  ?explanation cx:explains cx:decision-8817 ;
+               cx:counterfactualOutcome ?outcome ;
+               cx:hasFactorStatement ?stmt .
+  ?stmt rdf:type cx:RequiredChange ; cx:concernsFactor ?f ; cx:requiredValue ?requiredValue .
+  ?f cx:factorName ?factor .
+}
+
+## CQ3 (dataforsker) Hvilken forklaringsmetode ble brukt for en gitt beslutning?
+SELECT ?explanation ?method ?methodKind WHERE {
+  ?explanation cx:explains cx:decision-8817 ;
+               cx:producedByMethod ?m .
+  ?m cx:methodName ?method ; rdf:type ?methodKind .
+  FILTER(?methodKind IN (cx:IntrinsicExplanationMethod, cx:PostHocExplanationMethod))
+}
+
+## CQ4 (dataforsker) Hvilke modelltyper er en gitt forklaringsmetode egnet for?
+SELECT ?modelType ?transparency WHERE {
+  cx:shapMethod cx:suitableForModelType ?mt .
+  ?mt cx:modelTypeName ?modelType ; rdf:type ?transparency .
+  FILTER(?transparency IN (cx:TransparentModelType, cx:OpaqueModelType))
+}
+
+## CQ5 (kunderadgiver) Er forklaringen forstaelig nok til a kunne presenteres?
+SELECT ?explanation ?score ?mayPresent WHERE {
+  ?explanation cx:explains cx:decision-8817 ;
+               cx:hasAssessment ?record .
+  ?record cx:comprehensibilityScore ?score ; cx:approvedForPresentation ?mayPresent .
+}
+
+## CQ6 (kunderadgiver) Hvilke beslutninger forklares darlig og skal eskaleres?
+## To tilfelle: forklaringa er vurdert og funnen for darleg, eller ho er aldri
+## vurdert. Det andre tilfellet er eit negativt sporsmal. Under den opne
+## verdsantakinga folgjer det ikkje av at inga vurdering er registrert at inga
+## finst, so ingen resonnerar svarer pa det. SPARQL gjer det, av di FILTER NOT
+## EXISTS handsamar grafen som fullstendig.
+SELECT ?decision ?reason WHERE {
+  ?decision rdf:type/rdfs:subClassOf* cx:CreditDecision .
+  {
+    ?e cx:explains ?decision ; cx:hasAssessment ?r .
+    ?r cx:flaggedForEscalation true .
+    BIND("assessed and found wanting" AS ?reason)
+  } UNION {
+    ?e cx:explains ?decision .
+    FILTER NOT EXISTS { ?e2 cx:explains ?decision ; cx:hasAssessment ?r2 }
+    BIND("never assessed" AS ?reason)
+  }
+}

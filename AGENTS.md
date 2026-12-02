@@ -26,3 +26,11 @@ CREATE TABLE debt (
 - Maks 10 begreper i ontologien.
 - 8–12 individer og 15–30 relasjoner i dataene.
 - Hver tabell har primærnøkkel, og fremmednøkler der det passer.
+
+## Kontekst fra faget
+
+Mappen `kontekst/` er en kopi av hele INF230-mappen: tidligere oppgaver (B, C, D, E og jernbane), notater, ordliste og ressurser. Den er bakgrunn for hele faget.
+
+- Ta utgangspunkt i tidligere oppgaver når du jobber, særlig `kontekst/Oppgavemappen/Oppgave-D` (SQL) og `kontekst/Oppgavemappen/Oppgave-E` (Python til JSON-LD).
+- Sluttoppgaven er en forenklet versjon av Oppgave B og C, med færre begreper.
+- Ikke endre filene i `kontekst/`. De er bare til å lese.
