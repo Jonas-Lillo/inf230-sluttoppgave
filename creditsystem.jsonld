@@ -11,6 +11,11 @@
       "hasName": "Lånemodell"
     },
     {
+      "@id": "data:review-model",
+      "@type": "Model",
+      "hasName": "Kontrollmodell"
+    },
+    {
       "@id": "data:scientist-1",
       "@type": "DataScientist",
       "hasName": "Dataforsker",
@@ -81,6 +86,20 @@
       },
       "madeBy": {
         "@id": "data:loan-model"
+      },
+      "hasUncertaintyScore": {
+        "@id": "data:kari-uncertainty"
+      }
+    },
+    {
+      "@id": "data:kari-review-decision",
+      "@type": "Decision",
+      "gotLoan": true,
+      "concernsApplicant": {
+        "@id": "data:kari"
+      },
+      "madeBy": {
+        "@id": "data:review-model"
       },
       "hasUncertaintyScore": {
         "@id": "data:kari-uncertainty"

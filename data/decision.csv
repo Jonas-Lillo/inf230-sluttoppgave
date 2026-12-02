@@ -1,2 +1,3 @@
 decision_id,applicant_id,model_id,score_id,got_loan
 kari-decision,kari,loan-model,kari-uncertainty,1
+kari-review-decision,kari,review-model,kari-uncertainty,1
